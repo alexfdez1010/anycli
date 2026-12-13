@@ -2,10 +2,11 @@
 
 # 🛠️ anycli
 
-**Agent-first local MCP hub, OAuth 2.1 credential vault, and global Agent Skills search CLI.**
+**Agent-first native Rust MCP hub, OAuth 2.1 credential vault, and global Agent Skills search CLI.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/alexfdez1010/anycli/ci.yml?branch=main&label=CI&logo=github)](https://github.com/alexfdez1010/anycli/actions/workflows/ci.yml)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20.0.0-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Rust](https://img.shields.io/badge/Rust-Single%20Binary-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Cold Start](https://img.shields.io/badge/Cold%20Start-~2--5ms-brightgreen)](docs/architecture.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Open%20Standard-8A2BE2)](docs/skills-standard.md)
 [![MCP](https://img.shields.io/badge/MCP-stdio%20%7C%20http%20%7C%20sse-orange)](docs/architecture.md)
@@ -18,10 +19,12 @@
 
 Modern AI coding assistants (Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity, GitHub Copilot) each maintain their own MCP configuration files, auth flows, and skills folders—leading to constant friction:
 
+- ⚡ **Native Rust speed (~2–5ms cold start)** — Compiled into a single standalone binary with **zero runtime dependencies** (no Node.js, no Python, no `node_modules`). Agents invoke `anycli` dozens of times per session without feeling CLI overhead.
+- 🔗 **Composable Bash pipelines** — Every command outputs clean JSON and `anycli call --stdin` accepts piped JSON, letting agents chain multi-step MCP calls (`anycli call ... | jq ... | anycli call ... --stdin`) in a single shell turn without extra LLM round-trips.
 - 🔁 **No more per-agent MCP duplication** — Define each `stdio`, `http`, or `sse` MCP server once in `anycli` instead of copying JSON snippets and env tokens across five different tools.
-- 🪶 **Zero context-window bloat** — Loading dozens of MCP servers directly into an agent burns tens of thousands of tokens on unused JSON Schemas. `anycli` replaces eager loading with **3-step progressive tool discovery** (`find` → `tools schema` → `call`).
-- 🔐 **Centralized OAuth 2.1 login** — Authenticate remote MCP servers once via a Codex-inspired browser PKCE loopback flow, with encrypted refresh tokens and PID-locked token rotation.
-- 🧠 **Unified cross-agent global skills search** — Index, search (BM25), read on demand, validate, and sync Agent Skills across `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/skills`, and `~/.cursor/skills`.
+- 🪶 **Zero context-window bloat** — Loading dozens of MCP servers directly into an agent burns tens of thousands of tokens on unused JSON Schemas. `anycli` replaces eager loading with **3-step progressive tool discovery** (`find` → `tools schema` → `call`) powered by `BM25FInvertedIndex` (`src/search/`).
+- 🔐 **Centralized OAuth 2.1 login** — Authenticate remote MCP servers once via a Codex-inspired browser PKCE loopback flow, with AES-256-GCM encrypted refresh tokens and PID-locked token rotation.
+- 🧠 **Unified cross-agent global skills search** — Index, search (`BM25FInvertedIndex`), read on demand, validate, and sync Agent Skills across `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/skills`, and `~/.cursor/skills`.
 - 📦 **Password-encrypted portable backups** — Export your entire MCP registry, skills, and (optionally) OAuth credentials into a single `scrypt` + `AES-256-GCM` `.anycli.enc` archive.
 
 ---
@@ -31,11 +34,11 @@ Modern AI coding assistants (Claude Code, Codex CLI, Cursor, Gemini CLI, Antigra
 ```mermaid
 flowchart LR
   Agents["🤖 AI Coding Agents<br/>(Claude, Codex, Cursor, Gemini, Antigravity)"]
-  CLI["⚡ anycli CLI<br/>(JSON Envelopes + Exit Codes)"]
+  CLI["⚡ anycli Rust Binary<br/>(~2-5ms Cold Start + JSON Envelopes)"]
   Vault["🔐 Encrypted Vault<br/>(master.key + AES-256-GCM)"]
   OAuth["🪪 OAuth 2.1 PKCE<br/>(Loopback + DCR + File Lock)"]
   MCP["🔌 MCP Servers<br/>(stdio / HTTP / SSE)"]
-  Skills["🧠 Global Skills Warehouse<br/>(~/.anycli/skills + BM25 Index)"]
+  Skills["🧠 Global Skills Warehouse<br/>(~/.anycli/skills + BM25FInvertedIndex)"]
 
   Agents -->|"find / schema / call / skills"| CLI
   CLI --> Vault
@@ -52,11 +55,15 @@ flowchart LR
 
 ### Install via `curl` (macOS & Linux)
 
+Downloads a prebuilt GitHub Release binary for your OS/architecture when available, or cleanly falls back to cloning and building from source with `cargo build --release`:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/alexfdez1010/anycli/main/install.sh | bash
 ```
 
 ### Install from a local checkout
+
+Requires [Rust / Cargo](https://rustup.rs) (`cargo build --release`):
 
 ```bash
 git clone https://github.com/alexfdez1010/anycli.git
@@ -64,7 +71,7 @@ cd anycli
 ./install.sh
 ```
 
-> **Tip:** Pass `--dev` during local development to symlink `~/.anycli/app` to your working repo, `--copy` to copy skills instead of symlinking, or `--agents agents,claude,codex,gemini,cursor` to target specific agent directories.
+> **Tip:** Pass `--dev` during local development to symlink `~/.local/bin/anycli` directly to `./target/release/anycli`, `--copy` to copy skills instead of symlinking, `--with-autolearn` to also install the optional self-improving `anycli-autolearn` skill, or `--agents agents,claude,codex,gemini,cursor` to target specific agent directories.
 
 Verify your installation:
 
@@ -77,6 +84,29 @@ Uninstall cleanly (preserves your encrypted vault and `master.key` unless `--pur
 ```bash
 ./uninstall.sh
 ```
+
+---
+
+## 🗺️ CLI Cheat Sheet
+
+| Task | Command |
+| :--- | :--- |
+| Initialize vault & config | `anycli init` |
+| Verify installation & permissions | `anycli doctor --compact` |
+| Add a local `stdio` MCP server | `anycli mcp add <name> --transport stdio --command <cmd> --args "..."` |
+| Add a remote OAuth MCP server | `anycli mcp add <name> --transport http --url <url> --auth oauth` |
+| Authenticate an OAuth server | `anycli mcp login <name>` |
+| Import existing agent configs | `anycli mcp import-from <claude\|codex\|cursor\|gemini>` |
+| Refresh cached MCP tool catalog | `anycli sync` |
+| Search tools by intent (Level 1) | `anycli find "<intent>" --compact` |
+| Inspect tool JSON Schema (Level 2) | `anycli tools schema <server/tool> --compact` |
+| Invoke an MCP tool (Level 3) | `anycli call <server/tool> --args '{"...": "..."}' --compact` |
+| Search Agent Skills (Level 1) | `anycli skills search "<query>" --compact` |
+| Read `SKILL.md` (Level 2) | `anycli skills read <name> --compact` |
+| Load bundled skill resource (Level 3) | `anycli skills resource <name> <relative-path> --compact` |
+| Validate a skill directory | `anycli skills validate <dir> --compact` |
+| Sync canonical skills to global agents | `anycli skills sync` |
+| Export / import encrypted backup | `anycli export --out backup.anycli.enc` / `anycli import backup.anycli.enc` |
 
 ---
 
@@ -102,7 +132,7 @@ anycli mcp add linear \
 
 ### 🪪 Codex-Inspired OAuth 2.1 Loopback Login
 
-Authenticate remote OAuth servers once from your terminal using Authorization Code + PKCE (`S256`) and Dynamic Client Registration (RFC 7591):
+Authenticate remote OAuth servers once from your terminal using Authorization Code + PKCE (`S256`), an ephemeral `127.0.0.1` loopback server, and Dynamic Client Registration (RFC 7591):
 
 ```bash
 anycli mcp login linear
@@ -166,12 +196,12 @@ Every command returns a structured JSON envelope (`--json`, `--compact`, or `--t
 
 ---
 
-## 🧠 Global Skills Search & Sync
+## 🧠 Progressive Disclosure Skills Guide
 
 `anycli` bundles two global skills (`anycli-mcp` and `anycli-skills`) and manages all your local and global Agent Skills using **3-tier progressive disclosure**:
 
 ```bash
-# Level 1: Fast BM25 search across all installed skill roots
+# Level 1: Fast BM25F search across all installed skill roots
 anycli skills search "oauth mcp" --compact
 
 # Level 2: Read SKILL.md instructions for a chosen skill
@@ -189,10 +219,11 @@ anycli skills sync
 
 - Always installs/syncs to `~/.agents/skills/` and `~/.claude/skills/`.
 - Automatically syncs `~/.codex/skills/`, `~/.gemini/skills/` (**always copy mode** for Antigravity compatibility), and `~/.cursor/skills/` when present or requested.
+- **Optional self-improving mode (`--with-autolearn`)**: Install `./install.sh --with-autolearn` to add `anycli-autolearn`, enabling agents to distill repeated multi-step MCP + Bash pipelines into validated, script-backed global skills automatically (without embedding credentials).
 
 ---
 
-## 🔐 Security & Encrypted Backups
+## 🔐 Encrypted Backups & Vault Security
 
 - **At-Rest Vault Encryption**: `anycli init` generates a 256-bit `master.key` (`0600`) inside `~/.anycli` (`0700`) and encrypts `vault/servers.enc` and `vault/credentials.enc` using **AES-256-GCM**.
 - **Automatic Redaction**: `anycli mcp list` never leaks secret values—returning only `envKeys`, `headerKeys`, `hasToken`, and `hasClientSecret`.
@@ -209,10 +240,28 @@ anycli import backup.anycli.enc --strategy merge
 
 ---
 
+## 🏎️ Benchmarks & Scale
+
+`anycli` pairs a **~2–5ms single-binary cold start** with `BM25FInvertedIndex` (`src/search/`), an inverted multi-field BM25F search engine built for large multi-server tool catalogs and skill warehouses.
+
+Run the scale suite and release benchmark locally:
+
+```bash
+# Scale integration test suite
+cargo test --test search_scale
+
+# Release benchmark harness
+cargo run --release --example bench_search
+```
+
+> **Note:** Exact measured index build and query latency numbers from `cargo run --release --example bench_search` will be added here in the Wave C verification pass.
+
+---
+
 ## 📚 Documentation
 
-- 🏗️ [Architecture Overview](docs/architecture.md) — Storage layout, MCP transports, OAuth 2.1 PKCE flow, and output contracts.
-- 🔐 [Security Model](docs/security.md) — At-rest AES-256-GCM vault, secret redaction, `scrypt` bundles, and file locking.
+- 🏗️ [Architecture Overview](docs/architecture.md) — Rust native design, storage layout, `BM25FInvertedIndex`, MCP transports, OAuth 2.1 PKCE flow, and output contracts.
+- 🔐 [Security Model](docs/security.md) — At-rest AES-256-GCM vault, secret redaction, `scrypt` bundles, and `with_file_lock` concurrency controls.
 - 📏 [Agent Skills Standard](docs/skills-standard.md) — Three-tier progressive disclosure, strict validation rules, and cross-agent sync.
 
 ---

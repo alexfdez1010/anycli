@@ -8,34 +8,36 @@ on:
 
 jobs:
   build-and-test:
-    name: Node ${{ matrix.node-version }}
-    runs-on: ubuntu-latest
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        node-version: [20, 22]
+        os: [ubuntu-latest, macos-latest]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: npm
+          components: rustfmt, clippy
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Cache Cargo dependencies and build artifacts
+        uses: Swatinem/rust-cache@v2
 
-      - name: Typecheck
-        run: npm run typecheck
+      - name: Check formatting
+        run: cargo fmt --check
 
-      - name: Build
-        run: npm run build
+      - name: Run Clippy
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Run tests
-        run: npm test
+        run: cargo test
+
+      - name: Build release binary
+        run: cargo build --release
 
       - name: Validate installer & uninstaller syntax
         run: bash -n install.sh && bash -n uninstall.sh
@@ -48,8 +50,8 @@ jobs:
           HOME="$TMP_HOME" ./install.sh --dev
           "$TMP_HOME/.local/bin/anycli" doctor --compact
           "$TMP_HOME/.local/bin/anycli" skills list --compact
-          "$TMP_HOME/.local/bin/anycli" skills validate skills/anycli-mcp --compact
-          "$TMP_HOME/.local/bin/anycli" skills validate skills/anycli-skills --compact
+          "$TMP_HOME/.local/bin/anycli" skills validate ./skills/anycli-mcp --compact
+          "$TMP_HOME/.local/bin/anycli" skills validate ./skills/anycli-skills --compact
 
           HOME="$TMP_HOME" ./uninstall.sh --purge
           test ! -e "$TMP_HOME/.local/bin/anycli"

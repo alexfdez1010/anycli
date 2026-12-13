@@ -4,29 +4,43 @@ set -euo pipefail
 REPO_URL="${ANYCLI_REPO_URL:-https://github.com/alexfdez1010/anycli.git}"
 REPO_BRANCH="${ANYCLI_REPO_BRANCH:-main}"
 TARBALL_URL="${ANYCLI_TARBALL_URL:-https://github.com/alexfdez1010/anycli/archive/refs/heads/main.tar.gz}"
+RELEASES_API_URL="${ANYCLI_RELEASES_API_URL:-https://api.github.com/repos/alexfdez1010/anycli/releases/latest}"
 
-INSTALL_DIR="${ANYCLI_INSTALL_DIR:-$HOME/.anycli/app}"
+INSTALL_DIR="${ANYCLI_INSTALL_DIR:-$HOME/.anycli/src}"
 BIN_DIR="${ANYCLI_BIN_DIR:-$HOME/.local/bin}"
 ANYCLI_HOME_DIR="${ANYCLI_HOME:-$HOME/.anycli}"
 
 DEV_MODE=0
 COPY_SKILLS=0
 NO_SKILLS=0
+WITH_AUTOLEARN=0
 AGENTS_CSV=""
+TMP_WORK_DIRS=()
+
+cleanup() {
+  local d
+  for d in ${TMP_WORK_DIRS[@]+"${TMP_WORK_DIRS[@]}"}; do
+    if [ -n "$d" ] && [ -d "$d" ]; then
+      rm -rf "$d"
+    fi
+  done
+}
+trap cleanup EXIT
 
 usage() {
   cat <<'EOF'
-anycli installer
+anycli installer (native Rust binary)
 
 Usage:
   ./install.sh [options]
   curl -fsSL https://raw.githubusercontent.com/alexfdez1010/anycli/main/install.sh | bash -s -- [options]
 
 Options:
-  --prefix <dir>    Installation directory (default: ~/.anycli/app or $ANYCLI_INSTALL_DIR)
-  --bin-dir <dir>   Binary directory for anycli symlink (default: ~/.local/bin or $ANYCLI_BIN_DIR)
-  --dev             Link current local repository instead of cloning/copying
+  --prefix <dir>    Source/checkout installation directory (default: ~/.anycli/src or $ANYCLI_INSTALL_DIR)
+  --bin-dir <dir>   Binary directory for anycli executable (default: ~/.local/bin or $ANYCLI_BIN_DIR)
+  --dev             Build and symlink ./target/release/anycli from the current local checkout
   --copy            Copy bundled skills instead of symlinking (gemini always uses copy)
+  --with-autolearn  Also install optional anycli-autolearn skill (agents distill reusable MCP workflows into skills)
   --no-skills       Skip installing bundled global skills
   --agents <csv>    Additional global agent targets (agents,claude,codex,gemini,cursor)
   -h, --help        Show this help message
@@ -78,6 +92,10 @@ while [ "$#" -gt 0 ]; do
       COPY_SKILLS=1
       shift
       ;;
+    --with-autolearn|--all-skills)
+      WITH_AUTOLEARN=1
+      shift
+      ;;
     --no-skills)
       NO_SKILLS=1
       shift
@@ -104,25 +122,22 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-check_runtime() {
-  if ! command -v node >/dev/null 2>&1; then
-    err "Node.js >= 20 is required, but 'node' was not found in PATH."
+check_cargo() {
+  if ! command -v cargo >/dev/null 2>&1; then
+    err "Rust/Cargo is required to build anycli from source, but 'cargo' was not found in PATH."
+    err "Install Rust via https://rustup.rs and re-run this installer."
     exit 1
   fi
+}
 
-  local node_version node_major
-  node_version="$(node -v)"
-  node_major="${node_version#v}"
-  node_major="${node_major%%.*}"
-
-  if ! [[ "$node_major" =~ ^[0-9]+$ ]] || [ "$node_major" -lt 20 ]; then
-    err "Node.js >= 20 is required (found $node_version)."
-    exit 1
-  fi
-
-  if ! command -v npm >/dev/null 2>&1; then
-    err "npm is required, but 'npm' was not found in PATH."
-    exit 1
+build_rust_release() {
+  local dir="$1"
+  check_cargo
+  log "Building anycli in release mode..."
+  if [ -f "$dir/Cargo.lock" ]; then
+    (cd "$dir" && cargo build --release --locked)
+  else
+    (cd "$dir" && cargo build --release)
   fi
 }
 
@@ -195,7 +210,82 @@ resolve_abspath() {
   printf '%s/%s\n' "${parent%/}" "$base"
 }
 
-check_runtime
+detect_platform_patterns() {
+  local os arch
+  os="$(uname -s)"
+  arch="$(uname -m)"
+  case "$os:$arch" in
+    Darwin:arm64|Darwin:aarch64)
+      printf '%s\n' "aarch64-apple-darwin" "macos-arm64" "darwin-arm64"
+      ;;
+    Darwin:x86_64)
+      printf '%s\n' "x86_64-apple-darwin" "macos-x86_64" "darwin-x86_64"
+      ;;
+    Linux:x86_64|Linux:amd64)
+      printf '%s\n' "x86_64-unknown-linux-gnu" "x86_64-unknown-linux-musl" "linux-x86_64" "linux-amd64"
+      ;;
+    Linux:arm64|Linux:aarch64)
+      printf '%s\n' "aarch64-unknown-linux-gnu" "aarch64-unknown-linux-musl" "linux-arm64" "linux-aarch64"
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+find_release_tarball_url() {
+  local release_json asset_urls pattern url
+  command -v curl >/dev/null 2>&1 || return 1
+  release_json="$(curl -fsSL --connect-timeout 5 --max-time 15 "$RELEASES_API_URL" 2>/dev/null || true)"
+  [ -z "$release_json" ] && return 1
+
+  asset_urls="$(printf '%s\n' "$release_json" | grep -oE 'https://[^"[:space:]]+\.tar\.gz' || true)"
+  [ -z "$asset_urls" ] && return 1
+
+  while IFS= read -r pattern; do
+    [ -z "$pattern" ] && continue
+    url="$(printf '%s\n' "$asset_urls" | grep -F "$pattern" | head -n 1 || true)"
+    if [ -n "$url" ]; then
+      printf '%s\n' "$url"
+      return 0
+    fi
+  done < <(detect_platform_patterns || true)
+
+  return 1
+}
+
+fetch_source_checkout() {
+  local dest_dir="$1"
+  local tmp_extract extracted_dir
+  if command -v git >/dev/null 2>&1; then
+    if [ -d "$dest_dir/.git" ]; then
+      log "Updating existing repository in $dest_dir..."
+      git -C "$dest_dir" fetch --depth 1 origin "$REPO_BRANCH"
+      git -C "$dest_dir" reset --hard "origin/$REPO_BRANCH"
+    else
+      log "Cloning anycli into $dest_dir..."
+      remove_path_clean "$dest_dir"
+      git clone --depth 1 --branch "$REPO_BRANCH" "$REPO_URL" "$dest_dir"
+    fi
+  elif command -v curl >/dev/null 2>&1; then
+    log "Downloading anycli source archive into $dest_dir..."
+    tmp_extract="$(mktemp -d)"
+    TMP_WORK_DIRS+=("$tmp_extract")
+    curl -fsSL "$TARBALL_URL" | tar -xz -C "$tmp_extract"
+    extracted_dir="$(find "$tmp_extract" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+    if [ -z "$extracted_dir" ]; then
+      err "Failed to extract anycli source archive."
+      exit 1
+    fi
+    remove_path_clean "$dest_dir"
+    mkdir -p "$dest_dir"
+    (cd "$extracted_dir" && tar -cf - .) | (cd "$dest_dir" && tar -xf -)
+  else
+    err "Either git or curl is required to download anycli."
+    exit 1
+  fi
+}
+
 validate_agents_csv "$AGENTS_CSV"
 
 INSTALL_DIR="$(resolve_abspath "$INSTALL_DIR")"
@@ -207,7 +297,7 @@ LOCAL_REPO_DIR=""
 SCRIPT_PATH="${BASH_SOURCE[0]:-}"
 if [ -n "$SCRIPT_PATH" ] && [ -f "$SCRIPT_PATH" ]; then
   CANDIDATE_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
-  if [ -f "$CANDIDATE_DIR/package.json" ] && [ -d "$CANDIDATE_DIR/skills/anycli-mcp" ] && grep -q '"name"[[:space:]]*:[[:space:]]*"anycli"' "$CANDIDATE_DIR/package.json"; then
+  if [ -f "$CANDIDATE_DIR/Cargo.toml" ] && [ -d "$CANDIDATE_DIR/skills/anycli-mcp" ] && grep -q '^name[[:space:]]*=[[:space:]]*"anycli"' "$CANDIDATE_DIR/Cargo.toml"; then
     SOURCE_MODE="local"
     LOCAL_REPO_DIR="$CANDIDATE_DIR"
   fi
@@ -221,6 +311,9 @@ fi
 mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR"
 
 TARGET_DIR=""
+SKILLS_SRC_DIR=""
+BINARY_INSTALLED=0
+
 if [ "$DEV_MODE" -eq 1 ]; then
   TARGET_DIR="$LOCAL_REPO_DIR"
   if [ "$INSTALL_DIR" != "$LOCAL_REPO_DIR" ]; then
@@ -228,71 +321,98 @@ if [ "$DEV_MODE" -eq 1 ]; then
     ln -sfn "$LOCAL_REPO_DIR" "$INSTALL_DIR"
   fi
   log "Using local checkout in dev mode: $LOCAL_REPO_DIR"
-  if [ ! -d "$TARGET_DIR/node_modules" ]; then
-    log "Installing dependencies..."
-    (cd "$TARGET_DIR" && (npm ci || npm install))
+  build_rust_release "$TARGET_DIR"
+
+  BUILT_BIN="$TARGET_DIR/target/release/anycli"
+  if [ ! -f "$BUILT_BIN" ]; then
+    err "Build succeeded, but binary was not found at $BUILT_BIN."
+    exit 1
   fi
-  log "Building anycli..."
-  (cd "$TARGET_DIR" && npm run build)
+  chmod +x "$BUILT_BIN"
+  remove_path_clean "$BIN_DIR/anycli"
+  ln -sfn "$BUILT_BIN" "$BIN_DIR/anycli"
+  log "Symlinked CLI binary at $BIN_DIR/anycli -> $BUILT_BIN"
+  SKILLS_SRC_DIR="$TARGET_DIR/skills"
+  BINARY_INSTALLED=1
 elif [ "$SOURCE_MODE" = "local" ]; then
   TARGET_DIR="$INSTALL_DIR"
   if [ "$INSTALL_DIR" != "$LOCAL_REPO_DIR" ]; then
     log "Copying local checkout to $INSTALL_DIR..."
     remove_path_clean "$INSTALL_DIR"
     mkdir -p "$INSTALL_DIR"
-    (cd "$LOCAL_REPO_DIR" && tar --exclude='.git' --exclude='node_modules' --exclude='dist' -cf - .) | (cd "$INSTALL_DIR" && tar -xf -)
+    (cd "$LOCAL_REPO_DIR" && tar --exclude='.git' --exclude='target' -cf - .) | (cd "$INSTALL_DIR" && tar -xf -)
   fi
-  log "Installing dependencies and building anycli..."
-  (cd "$TARGET_DIR" && (npm ci || npm install) && npm run build)
-else
-  TARGET_DIR="$INSTALL_DIR"
-  if command -v git >/dev/null 2>&1; then
-    if [ -d "$INSTALL_DIR/.git" ]; then
-      log "Updating existing repository in $INSTALL_DIR..."
-      git -C "$INSTALL_DIR" fetch --depth 1 origin "$REPO_BRANCH"
-      git -C "$INSTALL_DIR" reset --hard "origin/$REPO_BRANCH"
-    else
-      log "Cloning anycli into $INSTALL_DIR..."
-      remove_path_clean "$INSTALL_DIR"
-      git clone --depth 1 --branch "$REPO_BRANCH" "$REPO_URL" "$INSTALL_DIR"
-    fi
-  elif command -v curl >/dev/null 2>&1; then
-    log "Downloading anycli archive into $INSTALL_DIR..."
-    TMP_EXTRACT="$(mktemp -d)"
-    trap 'rm -rf "$TMP_EXTRACT"' EXIT
-    curl -fsSL "$TARBALL_URL" | tar -xz -C "$TMP_EXTRACT"
-    EXTRACTED_DIR="$(find "$TMP_EXTRACT" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-    if [ -z "$EXTRACTED_DIR" ]; then
-      err "Failed to extract anycli source archive."
-      exit 1
-    fi
-    remove_path_clean "$INSTALL_DIR"
-    mkdir -p "$INSTALL_DIR"
-    (cd "$EXTRACTED_DIR" && tar -cf - .) | (cd "$INSTALL_DIR" && tar -xf -)
-  else
-    err "Either git or curl is required to download anycli."
+  build_rust_release "$TARGET_DIR"
+
+  BUILT_BIN="$TARGET_DIR/target/release/anycli"
+  if [ ! -f "$BUILT_BIN" ]; then
+    err "Build succeeded, but binary was not found at $BUILT_BIN."
     exit 1
   fi
-  log "Installing dependencies and building anycli..."
-  (cd "$TARGET_DIR" && (npm ci || npm install) && npm run build)
-fi
+  remove_path_clean "$BIN_DIR/anycli"
+  cp -f "$BUILT_BIN" "$BIN_DIR/anycli"
+  chmod +x "$BIN_DIR/anycli"
+  log "Installed CLI binary at $BIN_DIR/anycli"
+  SKILLS_SRC_DIR="$TARGET_DIR/skills"
+  BINARY_INSTALLED=1
+else
+  TARGET_DIR="$INSTALL_DIR"
+  RELEASE_URL=""
+  if [ "${ANYCLI_SKIP_RELEASE_BINARY:-0}" != "1" ]; then
+    RELEASE_URL="$(find_release_tarball_url || true)"
+  fi
 
-BUILT_ENTRY="$TARGET_DIR/dist/bin/anycli.js"
-if [ ! -f "$BUILT_ENTRY" ]; then
-  err "Build succeeded, but entrypoint was not found at $BUILT_ENTRY."
-  exit 1
-fi
+  if [ -n "$RELEASE_URL" ]; then
+    log "Downloading prebuilt release binary from $RELEASE_URL..."
+    TMP_RELEASE="$(mktemp -d)"
+    TMP_WORK_DIRS+=("$TMP_RELEASE")
+    if curl -fsSL "$RELEASE_URL" | tar -xz -C "$TMP_RELEASE"; then
+      RELEASE_BIN="$(find "$TMP_RELEASE" -type f -name anycli | head -n 1 || true)"
+      if [ -n "$RELEASE_BIN" ]; then
+        remove_path_clean "$BIN_DIR/anycli"
+        cp -f "$RELEASE_BIN" "$BIN_DIR/anycli"
+        chmod +x "$BIN_DIR/anycli"
+        log "Installed prebuilt CLI binary at $BIN_DIR/anycli"
+        BINARY_INSTALLED=1
 
-chmod +x "$BUILT_ENTRY"
-ln -sfn "$INSTALL_DIR/dist/bin/anycli.js" "$BIN_DIR/anycli"
-log "Linked CLI binary at $BIN_DIR/anycli"
+        RELEASE_SKILLS="$(find "$TMP_RELEASE" -type d -name skills | head -n 1 || true)"
+        if [ -n "$RELEASE_SKILLS" ] && [ -d "$RELEASE_SKILLS/anycli-mcp" ] && [ -d "$RELEASE_SKILLS/anycli-skills" ]; then
+          SKILLS_SRC_DIR="$RELEASE_SKILLS"
+        fi
+      fi
+    else
+      log "Prebuilt release download failed; falling back to building from source..."
+    fi
+  else
+    log "No prebuilt GitHub Release tarball found for $(uname -s)/$(uname -m); building from source..."
+  fi
+
+  if [ "$BINARY_INSTALLED" -eq 0 ]; then
+    fetch_source_checkout "$TARGET_DIR"
+    build_rust_release "$TARGET_DIR"
+
+    BUILT_BIN="$TARGET_DIR/target/release/anycli"
+    if [ ! -f "$BUILT_BIN" ]; then
+      err "Build succeeded, but binary was not found at $BUILT_BIN."
+      exit 1
+    fi
+    remove_path_clean "$BIN_DIR/anycli"
+    cp -f "$BUILT_BIN" "$BIN_DIR/anycli"
+    chmod +x "$BIN_DIR/anycli"
+    log "Installed CLI binary at $BIN_DIR/anycli"
+    SKILLS_SRC_DIR="$TARGET_DIR/skills"
+    BINARY_INSTALLED=1
+  elif [ "$NO_SKILLS" -eq 0 ] && [ -z "$SKILLS_SRC_DIR" ]; then
+    fetch_source_checkout "$TARGET_DIR"
+    SKILLS_SRC_DIR="$TARGET_DIR/skills"
+  fi
+fi
 
 log "Initializing vault at $ANYCLI_HOME_DIR..."
 ANYCLI_HOME="$ANYCLI_HOME_DIR" "$BIN_DIR/anycli" init >/dev/null
 
 INSTALLED_TARGETS=()
 if [ "$NO_SKILLS" -eq 0 ]; then
-  SKILLS_SRC_DIR="$TARGET_DIR/skills"
   CANONICAL_SKILLS_DIR="$ANYCLI_HOME_DIR/skills"
   mkdir -p "$CANONICAL_SKILLS_DIR"
 
@@ -305,6 +425,16 @@ if [ "$NO_SKILLS" -eq 0 ]; then
     fi
     copy_dir_clean "$SKILLS_SRC_DIR/$skill" "$CANONICAL_SKILLS_DIR/$skill"
   done
+
+  if [ "$WITH_AUTOLEARN" -eq 1 ]; then
+    AUTOLEARN_SRC="$SKILLS_SRC_DIR/optional/anycli-autolearn"
+    if [ ! -d "$AUTOLEARN_SRC" ]; then
+      err "Missing optional skill directory: $AUTOLEARN_SRC"
+      exit 1
+    fi
+    BUNDLED_SKILLS+=("anycli-autolearn")
+    copy_dir_clean "$AUTOLEARN_SRC" "$CANONICAL_SKILLS_DIR/anycli-autolearn"
+  fi
 
   TARGET_AGENTS=("agents" "claude")
   for optional_agent in codex gemini cursor; do
@@ -331,10 +461,15 @@ fi
 printf '\n'
 log "Installation complete!"
 printf '  Binary:    %s/anycli\n' "$BIN_DIR"
-printf '  App dir:   %s\n' "$INSTALL_DIR"
+if [ -e "$INSTALL_DIR" ] || [ -L "$INSTALL_DIR" ]; then
+  printf '  Source:    %s\n' "$INSTALL_DIR"
+fi
 printf '  Home dir:  %s\n' "$ANYCLI_HOME_DIR"
 if [ "$NO_SKILLS" -eq 0 ]; then
   printf '  Skills:    %s/skills (canonical warehouse)\n' "$ANYCLI_HOME_DIR"
+  if [ "$WITH_AUTOLEARN" -eq 1 ]; then
+    printf '  Optional:  anycli-autolearn enabled (--with-autolearn)\n'
+  fi
   for t in ${INSTALLED_TARGETS[@]+"${INSTALLED_TARGETS[@]}"}; do
     printf '             %s\n' "$t"
   done

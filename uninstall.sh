@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-INSTALL_DIR="${ANYCLI_INSTALL_DIR:-$HOME/.anycli/app}"
+INSTALL_DIR="${ANYCLI_INSTALL_DIR:-$HOME/.anycli/src}"
 BIN_DIR="${ANYCLI_BIN_DIR:-$HOME/.local/bin}"
 ANYCLI_HOME_DIR="${ANYCLI_HOME:-$HOME/.anycli}"
 PURGE=0
@@ -14,7 +14,7 @@ Usage:
   ./uninstall.sh [options]
 
 Options:
-  --prefix <dir>    Installation directory to remove (default: ~/.anycli/app or $ANYCLI_INSTALL_DIR)
+  --prefix <dir>    Installation source directory to remove (default: ~/.anycli/src or $ANYCLI_INSTALL_DIR)
   --bin-dir <dir>   Binary directory containing anycli (default: ~/.local/bin or $ANYCLI_BIN_DIR)
   --purge           Also remove ~/.anycli/vault, master.key, config.json, cache, and locks
   -y, --yes         Accepted for non-interactive use
@@ -96,10 +96,10 @@ if remove_entry_safely "$BIN_PATH"; then
 fi
 
 if remove_entry_safely "$INSTALL_DIR"; then
-  log "Removed app directory: $INSTALL_DIR"
+  log "Removed source directory: $INSTALL_DIR"
 fi
 
-SKILL_NAMES=("anycli-mcp" "anycli-skills")
+SKILL_NAMES=("anycli-mcp" "anycli-skills" "anycli-autolearn")
 SKILL_ROOTS=(
   "$HOME/.agents/skills"
   "$HOME/.claude/skills"

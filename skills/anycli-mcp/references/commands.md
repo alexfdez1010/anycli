@@ -32,9 +32,35 @@ Returns the complete `inputSchema` and metadata for `<server/tool>` from cache (
 
 Invokes an MCP tool through its configured transport (`stdio`, `http`, or `sse`).
 
-- `--args <json>` — JSON object string containing tool arguments.
+- `--args <json>` (alias `--json <json>`) — JSON object string containing tool arguments.
 - `--args-file <path>` — Path to a JSON file containing tool arguments.
+- `--stdin` — Read the JSON arguments object from standard input (for Bash pipelines).
+- `--arg <key=val>` — Set individual scalar/JSON key-value pairs (repeatable).
 - `--timeout <ms>` — Per-call timeout override in milliseconds.
+
+## Composable Bash Pipeline Examples
+
+Chain multiple `anycli` commands in one shell invocation to pass outputs directly between tools and avoid intermediate LLM turns:
+
+```bash
+# 1. Discover top matching tools and inspect their schemas in one command
+anycli find "kubernetes pod logs" --compact \
+  | jq -r '.data[:2][].ref' \
+  | xargs -I{} anycli tools schema {} --compact
+
+# 2. Pipe output of one MCP call directly into the next tool via jq + --stdin
+anycli call linear/search_issues --args '{"query":"auth timeout"}' --compact \
+  | jq -c '{issueId: (.data.issues[0].id)}' \
+  | anycli call linear/get_issue_comments --stdin --compact
+
+# 3. Batch multiple calls in a local loop and summarize only needed fields
+anycli call github/list_repos --args '{"org":"acme"}' --compact \
+  | jq -r '.data.repos[].name' \
+  | while read -r repo; do
+      anycli call github/list_pull_requests --args "{\"owner\":\"acme\",\"repo\":\"$repo\"}" --compact \
+        | jq -c "{repo: \"$repo\", open_prs: (.data.prs | length)}"
+    done
+```
 
 ### `anycli sync [server]`
 

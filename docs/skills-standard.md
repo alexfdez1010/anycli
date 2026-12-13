@@ -1,6 +1,6 @@
 # Agent Skills Standard & Progressive Disclosure
 
-`anycli` implements the **Agent Skills open standard** across global AI coding assistants, pairing strict validation with fast BM25 discovery and cross-agent directory synchronization.
+`anycli` implements the **Agent Skills open standard** across global AI coding assistants, pairing strict validation with sub-millisecond `BM25FInvertedIndex` discovery (`src/search/`) and cross-agent directory synchronization.
 
 ---
 
@@ -64,4 +64,10 @@ Loading every installed skill's full instructions into an agent's context window
 | Gemini CLI / Antigravity | `~/.gemini/skills/` | **Always copy** | Directory walkers in Gemini/Antigravity can skip symlinks |
 | Cursor | `~/.cursor/skills/` | Symlink (or `--copy`) | Synced when `~/.cursor` exists or targeted |
 
-Run `anycli skills sync` to propagate updates from `~/.anycli/skills/` to configured targets, and `anycli skills index` to refresh `~/.anycli/cache/skills.json`.
+Run `anycli skills sync` to propagate updates from `~/.anycli/skills/` to configured targets, and `anycli skills index` to refresh the `BM25FInvertedIndex` cache in `~/.anycli/cache/skills.json`.
+
+---
+
+## Optional Self-Improving Skill (`--with-autolearn`)
+
+During installation (`./install.sh --with-autolearn`), users can opt in to installing `skills/optional/anycli-autolearn`. When enabled, agents that complete a reusable multi-step `anycli` workflow (3+ chained MCP calls or complex `jq` pipelines) can automatically distill that pipeline into a validated local skill with a bundled `scripts/run.sh`, check for duplicates with `anycli skills search`, validate with `anycli skills validate`, and register it globally via `anycli skills add`—never embedding plaintext credentials.

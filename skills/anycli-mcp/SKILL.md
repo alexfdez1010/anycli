@@ -39,8 +39,25 @@ anycli tools schema <server/tool> --compact
 anycli call <server/tool> --args '{"key":"value"}' --compact
 ```
 
-- Always pass valid JSON to `--args` (or `--args-file <path>` for large payloads).
+- Always pass valid JSON to `--args`, `--args-file <path>`, or `--stdin` (ideal for piping from `jq`).
 - Inspect `data` in the returned JSON envelope.
+
+## Composable Bash Pipelines (Single-Turn Chaining)
+
+Because `anycli` is a deterministic JSON CLI, agents should compose multi-step MCP workflows inside a **single Bash command** instead of burning separate LLM round-trips between dependent calls:
+
+- **Pipe tool output straight into the next MCP tool (`--stdin`):** Filter or transform the first call's JSON envelope with `jq` and feed the resulting argument object directly into `--stdin` of the next `anycli call`.
+- **Chain discovery + schema inspection:** Search and inspect top matches in one shell command so all schemas arrive together.
+- **Filter fields locally:** Trim large MCP payloads with `jq` before returning them to the model context, or loop over IDs in Bash (`while read -r id`) to batch calls in one turn.
+
+```bash
+# Chain two MCP calls in a single Bash invocation without an extra LLM turn
+anycli call github/list_pull_requests --args '{"repo":"org/app","state":"open"}' --compact \
+  | jq -c '{owner:"org",repo:"app",pull_number:.data.content[0].text | fromjson | .[0].number}' \
+  | anycli call github/get_pull_request --stdin --compact
+```
+
+See [references/commands.md](references/commands.md) for additional multi-step pipeline patterns.
 
 ## Handling Authentication & Exit Codes
 
