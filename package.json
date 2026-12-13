@@ -1,0 +1,44 @@
+{
+  "name": "anycli",
+  "version": "0.1.0",
+  "description": "Agent-first local MCP hub, OAuth 2.1 credential vault, and global skills search CLI",
+  "type": "module",
+  "license": "MIT",
+  "author": "Alejandro Fernández Camello",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alexfdez1010/anycli.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "anycli": "./dist/bin/anycli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "install.sh",
+    "uninstall.sh",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc && chmod +x dist/bin/anycli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "tsx src/bin/anycli.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "commander": "^13.1.0",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}
