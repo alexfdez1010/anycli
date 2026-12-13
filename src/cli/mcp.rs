@@ -600,14 +600,15 @@ fn run_mcp_toggle(paths: &AnycliPaths, args: McpNameArgs, enabled: bool) -> Anyc
 
 async fn run_mcp_login(paths: &AnycliPaths, args: McpLoginArgs) -> AnycliResult<Value> {
     let store = ServerStore::new(paths)?;
-    let server = store.require(&args.name)?;
+    let mut server = store.require(&args.name)?;
     let creds = CredentialStore::new(paths)?;
 
     let server_name_for_cb = server.name.clone();
+    let scopes_arg = clean_csv_list(args.scopes);
     let opts = OAuthLoginOptions {
         no_browser: args.no_browser,
         timeout_ms: args.timeout.map(|s| s.saturating_mul(1000)),
-        scopes: clean_csv_list(args.scopes),
+        scopes: scopes_arg.clone(),
         callback_port: args.callback_port,
         on_auth_url: Some(Box::new(move |url| {
             eprintln!("Authorize '{server_name_for_cb}' in your browser:\n{url}");
@@ -615,6 +616,17 @@ async fn run_mcp_login(paths: &AnycliPaths, args: McpLoginArgs) -> AnycliResult<
     };
 
     let login_res = login_oauth_server(paths, &creds, &server, opts).await?;
+
+    if matches!(server.auth, McpAuthConfig::None) {
+        server.auth = McpAuthConfig::Oauth {
+            client_id: None,
+            client_secret: None,
+            scopes: scopes_arg,
+            callback_port: args.callback_port,
+        };
+        server.updated_at = Utc::now().to_rfc3339();
+        server = store.upsert(server)?;
+    }
 
     let mut sync_info = json!(null);
     if server.enabled {

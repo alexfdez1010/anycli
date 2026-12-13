@@ -84,11 +84,12 @@ fn default_path_for_source(source: &str) -> AnycliResult<PathBuf> {
         "codex" => Ok(home.join(".codex").join("config.toml")),
         "cursor" => Ok(home.join(".cursor").join("mcp.json")),
         "gemini" => Ok(home.join(".gemini").join("settings.json")),
+        "agy" | "antigravity" => Ok(home.join(".gemini").join("config").join("mcp_config.json")),
         "file" => Err(AnycliError::validation(
             "Source 'file' requires an explicit file path.",
         )),
         other => Err(AnycliError::validation(format!(
-            "Unsupported MCP import source '{other}'. Expected one of: claude-desktop, claude-code, codex, cursor, gemini, file."
+            "Unsupported MCP import source '{other}'. Expected one of: claude-desktop, claude-code, codex, cursor, gemini, agy, file."
         ))),
     }
 }

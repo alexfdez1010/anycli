@@ -242,7 +242,13 @@ async fn resolve_auth_header(
     http_client: &reqwest::Client,
 ) -> AnycliResult<Option<HeaderValue>> {
     let token = match &server.auth {
-        McpAuthConfig::None => return Ok(None),
+        McpAuthConfig::None => {
+            if creds.get(&server.name)?.is_some() {
+                ensure_valid_oauth_token(paths, creds, server, http_client).await?
+            } else {
+                return Ok(None);
+            }
+        }
         McpAuthConfig::Bearer { token, token_env } => {
             if let Some(raw) = token.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
                 raw.to_string()
@@ -285,7 +291,10 @@ fn auth_required_401_error(server: &McpServerConfig, detail: &str) -> AnycliErro
             format!(": {detail}")
         }
     ));
-    if matches!(server.auth, McpAuthConfig::Oauth { .. }) {
+    if matches!(
+        server.auth,
+        McpAuthConfig::Oauth { .. } | McpAuthConfig::None
+    ) {
         err = err.with_hint(format!("Run: anycli mcp login {}", server.name));
     }
     err
@@ -298,7 +307,10 @@ async fn try_refresh_after_401(
     http_client: &reqwest::Client,
     rejected_auth_header: Option<&HeaderValue>,
 ) -> AnycliResult<Option<HeaderValue>> {
-    if !matches!(server.auth, McpAuthConfig::Oauth { .. }) {
+    if !matches!(
+        server.auth,
+        McpAuthConfig::Oauth { .. } | McpAuthConfig::None
+    ) {
         return Ok(None);
     }
     let has_refresh = creds
