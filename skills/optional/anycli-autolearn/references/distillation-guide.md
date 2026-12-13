@@ -21,10 +21,11 @@ description: <Third-person summary of what the workflow accomplishes. Use when <
 
 # <Workflow Title>
 
-Run the bundled pipeline script instead of manually chaining individual MCP discovery and schema calls:
+Resolve the installed `skillDir` with `anycli skills read <kebab-case-skill-name> --compact` (or run from that directory) and execute the bundled pipeline script:
 
 ```bash
-bash scripts/run.sh <arg1> <arg2>
+SKILL_DIR="$(anycli skills read <kebab-case-skill-name> --compact | jq -r '.data.skillDir')"
+bash "$SKILL_DIR/scripts/run.sh" <arg1> <arg2>
 ```
 
 - Emits compact JSON to stdout.

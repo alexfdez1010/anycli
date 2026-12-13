@@ -13,11 +13,19 @@ Complete flag and subcommand reference for `anycli` MCP management, progressive 
 
 ## Tool Discovery & Execution
 
-### `anycli find <query>`
+### `anycli search <query>`
 
-Searches the cached tool catalog across all enabled MCP servers using weighted BM25 keyword matching.
+Searches only the cached MCP tool catalog across all enabled servers using `BM25FInvertedIndex` (`data.hits[]`).
 
 - `--server <name>` — Filter results to a single server.
+- `--limit <n>` — Maximum number of results to return.
+
+### `anycli find <query>`
+
+Runs unified BM25F discovery across both cached MCP tools (`data.tools[]`) and global/local Agent Skills (`data.skills[]`), returning combined ranked entries in `data.hits[]`.
+
+- `--server <name>` — Restrict search to tools from a single server.
+- `--type <all|tools|skills>` — Scope search to tools, skills, or both.
 - `--limit <n>` — Maximum number of results to return.
 
 ### `anycli tools list [server]`
@@ -43,9 +51,9 @@ Invokes an MCP tool through its configured transport (`stdio`, `http`, or `sse`)
 Chain multiple `anycli` commands in one shell invocation to pass outputs directly between tools and avoid intermediate LLM turns:
 
 ```bash
-# 1. Discover top matching tools and inspect their schemas in one command
-anycli find "kubernetes pod logs" --compact \
-  | jq -r '.data[:2][].ref' \
+# 1. Discover top matching MCP tools and inspect their schemas in one command
+anycli search "kubernetes pod logs" --compact \
+  | jq -r '.data.hits[:2][].ref' \
   | xargs -I{} anycli tools schema {} --compact
 
 # 2. Pipe output of one MCP call directly into the next tool via jq + --stdin
@@ -146,14 +154,14 @@ Initializes `~/.anycli`, generates `master.key` (`0600`) if missing, creates def
 
 ### `anycli doctor`
 
-Checks Node runtime, `master.key` permissions, vault decryption, cache status, and global skill symlinks/copies.
+Checks `master.key` permissions (`0600`), home directory permissions (`0700`), `config.json`, vault decryption (`servers.enc`, `credentials.enc`), cache status, and global skill symlinks/copies.
 
 ### `anycli export --out <file.anycli.enc>`
 
-Exports servers, skills, and (optionally with `--include-credentials`) OAuth tokens into a password-encrypted `.anycli.enc` bundle (`scrypt` + `AES-256-GCM`).
+Exports servers, skills, and OAuth tokens (included by default; pass `--exclude-credentials` to omit them) into a password-encrypted `.anycli.enc` bundle (`scrypt` + `AES-256-GCM`).
 
 - `--only <all|mcps|skills>` — Limit exported scope.
-- `--include-credentials` — Include stored OAuth credentials in the encrypted bundle.
+- `--include-credentials` / `--exclude-credentials` — Control whether stored OAuth credentials are included (default: included).
 
 ### `anycli import <file.anycli.enc>`
 

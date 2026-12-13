@@ -2,6 +2,8 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
+use sha2::{Digest, Sha256};
+
 use crate::core::errors::{AnycliError, AnycliResult};
 use crate::core::paths::expand_tilde;
 use crate::skills::parser::parse_skill_dir;
@@ -81,6 +83,7 @@ pub fn resolve_effective_skill_roots(roots: &[String], cwd: Option<&Path>) -> Ve
 pub fn scan_skill_roots(roots: &[PathBuf]) -> AnycliResult<Vec<SkillRecord>> {
     let mut records: Vec<SkillRecord> = Vec::new();
     let mut seen_by_real_dir: HashMap<String, usize> = HashMap::new();
+    let mut seen_by_content_sig: HashMap<String, usize> = HashMap::new();
 
     for root in roots {
         if !root.is_dir() {
@@ -108,12 +111,27 @@ pub fn scan_skill_roots(roots: &[PathBuf]) -> AnycliResult<Vec<SkillRecord>> {
                 continue;
             };
 
-            if let Some(&existing_idx) = seen_by_real_dir.get(&record.real_skill_dir) {
+            let content_sig = {
+                let mut hasher = Sha256::new();
+                hasher.update(record.name.as_bytes());
+                hasher.update(b"\0");
+                if let Ok(bytes) = fs::read(&record.skill_file) {
+                    hasher.update(&bytes);
+                }
+                hex::encode(hasher.finalize())
+            };
+
+            if let Some(&existing_idx) = seen_by_real_dir
+                .get(&record.real_skill_dir)
+                .or_else(|| seen_by_content_sig.get(&content_sig))
+            {
                 if !records[existing_idx].linked_in.contains(&record.skill_dir) {
                     records[existing_idx].linked_in.push(record.skill_dir);
                 }
             } else {
-                seen_by_real_dir.insert(record.real_skill_dir.clone(), records.len());
+                let idx = records.len();
+                seen_by_real_dir.insert(record.real_skill_dir.clone(), idx);
+                seen_by_content_sig.insert(content_sig, idx);
                 records.push(record);
             }
         }

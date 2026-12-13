@@ -243,7 +243,7 @@ pub fn open_browser(url: &str) -> AnycliResult<()> {
             .map_err(|e| {
                 AnycliError::io(format!("Failed to launch browser with 'xdg-open': {e}"))
             })?;
-        return Ok(());
+        Ok(())
     }
 
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
