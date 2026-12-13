@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - site/**
+      - install.sh
+      - uninstall.sh
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -27,6 +29,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Stage hosted installer scripts
+        run: cp install.sh site/install.sh && cp uninstall.sh site/uninstall.sh
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

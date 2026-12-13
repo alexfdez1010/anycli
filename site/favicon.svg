@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="anycli-bg" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#171C28"/>
+      <stop offset="1" stop-color="#0B0D14"/>
+    </linearGradient>
+    <linearGradient id="anycli-copper" x1="20" y1="14" x2="108" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF9A68"/>
+      <stop offset="0.55" stop-color="#E86F3A"/>
+      <stop offset="1" stop-color="#C94E1E"/>
+    </linearGradient>
+  </defs>
+  <path d="M58.5 8.8C61.9 6.8 66.1 6.8 69.5 8.8L108.5 31.3C111.9 33.3 114 36.9 114 40.8V87.2C114 91.1 111.9 94.7 108.5 96.7L69.5 119.2C66.1 121.2 61.9 121.2 58.5 119.2L19.5 96.7C16.1 94.7 14 91.1 14 87.2V40.8C14 36.9 16.1 33.3 19.5 31.3L58.5 8.8Z" fill="url(#anycli-bg)" stroke="url(#anycli-copper)" stroke-width="5.5"/>
+  <path d="M40 47L61 64L40 81" stroke="#F8FAFC" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M67 81H89" stroke="url(#anycli-copper)" stroke-width="8.5" stroke-linecap="round"/>
+  <circle cx="88" cy="48" r="7" fill="#34D399"/>
+</svg>

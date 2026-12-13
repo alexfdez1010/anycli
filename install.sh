@@ -33,7 +33,7 @@ anycli installer (native Rust binary)
 
 Usage:
   ./install.sh [options]
-  curl -fsSL https://raw.githubusercontent.com/alexfdez1010/anycli/main/install.sh | bash -s -- [options]
+  curl -fsSL https://alexfdez1010.github.io/anycli/install.sh | bash -s -- [options]
 
 Options:
   --prefix <dir>    Source/checkout installation directory (default: ~/.anycli/src or $ANYCLI_INSTALL_DIR)

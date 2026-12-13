@@ -1,5 +1,5 @@
 (() => {
-  const BASE_INSTALL = 'curl -fsSL https://raw.githubusercontent.com/alexfdez1010/anycli/main/install.sh | bash';
+  const BASE_INSTALL = 'curl -fsSL https://alexfdez1010.github.io/anycli/install.sh | bash';
   const AUTOLEARN_INSTALL = `${BASE_INSTALL} -s -- --with-autolearn`;
 
   const PANELS = {
@@ -28,25 +28,31 @@
         {
           ok: true,
           command: 'call',
-          data: { ref: 'linear/create_issue', status: 'created', coldStartMs: 3.1 },
+          data: { ref: 'linear/create_issue', status: 'created' },
         },
         null,
         2,
       ),
     },
-    skills: {
-      tabId: 'tab-skills',
+    autolearn: {
+      tabId: 'tab-autolearn',
       commands: [
-        'anycli skills search "oauth mcp" --compact',
-        'anycli skills read anycli-mcp --compact',
-        'anycli skills resource anycli-mcp references/commands.md --compact',
-        'anycli skills sync',
+        'anycli skills search "triage linear pr" --compact',
+        'anycli skills validate /tmp/triage-pr --compact',
+        'anycli skills add /tmp/triage-pr --compact',
       ].join('\n'),
       output: JSON.stringify(
         {
           ok: true,
-          command: 'skills.search',
-          data: { hits: [{ name: 'anycli-mcp', score: 5.41, tier: 1 }] },
+          command: 'skills validate',
+          data: {
+            valid: true,
+            skillDir: '/tmp/triage-pr',
+            name: 'triage-pr',
+            lineCount: 42,
+            errors: [],
+            warnings: [],
+          },
         },
         null,
         2,
@@ -62,7 +68,7 @@
       output: JSON.stringify(
         {
           ok: true,
-          command: 'mcp.list',
+          command: 'mcp list',
           data: {
             servers: [{ name: 'linear', transport: 'http', hasToken: true, redacted: true }],
           },
@@ -75,6 +81,7 @@
 
   const heroCmd = document.getElementById('heroInstallCmd');
   const autolearnToggle = document.getElementById('autolearnToggle');
+  const autolearnEnableBtn = document.getElementById('autolearnEnableBtn');
   const copyStatus = document.getElementById('copyStatus');
   const video = document.getElementById('launchVideo');
   const chapterBtns = Array.from(document.querySelectorAll('.chapter-btn'));
@@ -83,6 +90,17 @@
   const termCommands = document.getElementById('termCommands');
   const termOutput = document.getElementById('termOutput');
   const copyTerminalBtn = document.getElementById('copyTerminalBtn');
+
+  function syncAutolearnState(checked) {
+    if (heroCmd) {
+      heroCmd.textContent = checked ? AUTOLEARN_INSTALL : BASE_INSTALL;
+    }
+    if (autolearnEnableBtn) {
+      autolearnEnableBtn.textContent = checked ? 'Enabled in install command' : 'Enable --with-autolearn';
+      autolearnEnableBtn.classList.toggle('is-copied', checked);
+      autolearnEnableBtn.setAttribute('aria-pressed', String(checked));
+    }
+  }
 
   async function copyText(text, btn) {
     try {
@@ -111,9 +129,24 @@
     }, 1600);
   }
 
-  if (autolearnToggle && heroCmd) {
+  if (autolearnToggle) {
     autolearnToggle.addEventListener('change', () => {
-      heroCmd.textContent = autolearnToggle.checked ? AUTOLEARN_INSTALL : BASE_INSTALL;
+      syncAutolearnState(autolearnToggle.checked);
+    });
+  }
+
+  if (autolearnEnableBtn && autolearnToggle) {
+    autolearnEnableBtn.addEventListener('click', () => {
+      autolearnToggle.checked = !autolearnToggle.checked;
+      syncAutolearnState(autolearnToggle.checked);
+      if (copyStatus) {
+        copyStatus.textContent = autolearnToggle.checked
+          ? 'Updated install command with --with-autolearn'
+          : 'Reverted to core install command';
+        window.setTimeout(() => {
+          copyStatus.textContent = '';
+        }, 2000);
+      }
     });
   }
 

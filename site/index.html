@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>anycli — One Rust hub for every AI agent</title>
-  <meta name="description" content="Native Rust MCP hub, OAuth 2.1 credential vault, and BM25F global Agent Skills CLI with ~2-5ms cold start.">
+  <meta name="description" content="Progressive MCP discovery, encrypted OAuth 2.1, global skills, and self-improving Autolearn in a single ~2-5ms Rust binary.">
   <meta name="theme-color" content="#090A0F">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%2311141D' stroke='%23E86F3A' stroke-width='2.5'/%3E%3Cpath d='M11 12l5 4-5 4M17 20h5' fill='none' stroke='%23FF8F5C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -18,15 +18,13 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="anycli home">
-        <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-          <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#171B26" stroke="#E86F3A" stroke-width="2.2"/>
-          <path d="M10.5 12.2L15.5 16l-5 3.8M16.5 20h5" fill="none" stroke="#FF8F5C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <img class="brand-icon" src="./assets/anycli-icon.svg" alt="" width="28" height="28">
         <span class="brand-wordmark">anycli</span>
       </a>
 
       <nav class="nav" aria-label="Primary">
         <a href="#video">Video</a>
+        <a href="#autolearn">Autolearn</a>
         <a href="#workflow">Workflow</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#security">Security</a>
@@ -46,57 +44,126 @@
     <section class="hero section" id="video" aria-labelledby="hero-title">
       <div class="container">
         <div class="hero-copy">
-          <p class="eyebrow">Rust · Native Single Binary · MIT</p>
           <h1 id="hero-title">One Rust hub for every AI agent</h1>
-          <p class="hero-sub">Discover MCP tools on demand, run OAuth 2.1 once, and search global Agent Skills in milliseconds</p>
+          <p class="hero-sub">Progressive MCP discovery, encrypted OAuth 2.1, global skills, and self-improving Autolearn</p>
         </div>
 
         <div class="install-bar-wrap">
           <div class="install-bar">
-            <span class="prompt-glyph" aria-hidden="true">$</span>
-            <code class="install-cmd" id="heroInstallCmd">curl -fsSL https://raw.githubusercontent.com/alexfdez1010/anycli/main/install.sh | bash</code>
+            <div class="install-cmd-row">
+              <span class="prompt-glyph" aria-hidden="true">$</span>
+              <code class="install-cmd" id="heroInstallCmd">curl -fsSL https://alexfdez1010.github.io/anycli/install.sh | bash</code>
+            </div>
             <button type="button" class="copy-btn" data-copy-target="heroInstallCmd" aria-label="Copy install command">Copy</button>
           </div>
+
           <div class="install-meta">
             <label class="autolearn-toggle" for="autolearnToggle">
               <input type="checkbox" id="autolearnToggle">
-              <span class="toggle-box" aria-hidden="true"></span>
-              <span>Include <code>--with-autolearn</code></span>
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              <span class="toggle-copy">
+                <span class="toggle-main">Include <code>--with-autolearn</code></span>
+                <span class="toggle-tag">Self-improving skills</span>
+              </span>
             </label>
             <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
           </div>
         </div>
 
         <div class="video-stage">
+          <div class="video-meta">
+            <span class="sound-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <span>Narrated · Sound on</span>
+            </span>
+          </div>
+
           <div class="video-frame">
             <video id="launchVideo" controls preload="metadata" playsinline poster="./assets/anycli-poster.jpg">
               <source src="./assets/anycli-launch.mp4" type="video/mp4">
             </video>
           </div>
+
           <div class="chapter-bar" role="group" aria-label="Video chapters">
             <button type="button" class="chapter-btn is-active" data-time="0" aria-pressed="true"><span class="chapter-ts">0s</span><span>Friction</span></button>
-            <button type="button" class="chapter-btn" data-time="3.8" aria-pressed="false"><span class="chapter-ts">3.8s</span><span>Meet anycli</span></button>
-            <button type="button" class="chapter-btn" data-time="7.6" aria-pressed="false"><span class="chapter-ts">7.6s</span><span>Bash Pipeline</span></button>
-            <button type="button" class="chapter-btn" data-time="15.8" aria-pressed="false"><span class="chapter-ts">15.8s</span><span>Benchmarks</span></button>
-            <button type="button" class="chapter-btn" data-time="20.4" aria-pressed="false"><span class="chapter-ts">20.4s</span><span>Install</span></button>
+            <button type="button" class="chapter-btn" data-time="7.8" aria-pressed="false"><span class="chapter-ts">7.8s</span><span>Meet anycli</span></button>
+            <button type="button" class="chapter-btn" data-time="12.7" aria-pressed="false"><span class="chapter-ts">12.7s</span><span>Bash Pipe</span></button>
+            <button type="button" class="chapter-btn" data-time="18.0" aria-pressed="false"><span class="chapter-ts">18.0s</span><span>Autolearn</span></button>
+            <button type="button" class="chapter-btn" data-time="25.3" aria-pressed="false"><span class="chapter-ts">25.3s</span><span>Install</span></button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section surface-alt" id="workflow" aria-labelledby="workflow-title">
+    <section class="section surface-alt" id="autolearn" aria-labelledby="autolearn-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="autolearn-title">Self-improving workflows with Autolearn</h2>
+          <p class="section-sub">Turn any 3+ step MCP and Bash pipeline into a validated global skill so every agent executes it in one command</p>
+        </div>
+
+        <div class="autolearn-layout">
+          <ol class="autolearn-steps">
+            <li class="step-card">
+              <span class="step-num" aria-hidden="true">01</span>
+              <div class="step-body">
+                <h3>Capture verified 3+ step runs</h3>
+                <p>Detects multi-call MCP workflows, schema lookups, and <code>jq</code> transforms after every command succeeds</p>
+              </div>
+            </li>
+            <li class="step-card">
+              <span class="step-num" aria-hidden="true">02</span>
+              <div class="step-body">
+                <h3>Distill <code>SKILL.md</code> and <code>scripts/run.sh</code></h3>
+                <p>Packages the deterministic pipeline with parameterized CLI inputs and zero hardcoded secrets, relying on vault auth</p>
+              </div>
+            </li>
+            <li class="step-card">
+              <span class="step-num" aria-hidden="true">03</span>
+              <div class="step-body">
+                <h3>Validate and sync to every agent</h3>
+                <p>Checks structure with <code>anycli skills validate</code> and publishes to Claude, Codex, Gemini, and Cursor</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="distill-card">
+            <div class="distill-head">
+              <span class="pane-label">Distilled skill artifact</span>
+              <button type="button" class="copy-btn copy-btn-sm" id="autolearnEnableBtn">Enable --with-autolearn</button>
+            </div>
+            <div class="distill-tree">
+              <pre><code>/tmp/triage-pr/
+├── SKILL.md       # Trigger + usage (&lt;120 lines)
+└── scripts/
+    └── run.sh     # set -euo pipefail + jq pipe</code></pre>
+            </div>
+            <div class="distill-cmd">
+              <pre><code>anycli skills validate /tmp/triage-pr --compact
+anycli skills add /tmp/triage-pr --compact</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workflow" aria-labelledby="workflow-title">
       <div class="container">
         <div class="section-head">
           <h2 id="workflow-title">Deterministic CLI workflow</h2>
-          <p class="section-sub">Three-tier discovery, piped JSON calls, global skills sync, and centralized OAuth</p>
+          <p class="section-sub">Progressive discovery, piped JSON calls, distilled skills, and centralized OAuth</p>
         </div>
 
         <div class="terminal-card">
           <div class="terminal-bar">
             <div class="tab-list" role="tablist" aria-label="Workflow examples">
-              <button type="button" class="tab-btn is-active" role="tab" id="tab-discovery" aria-selected="true" aria-controls="panel-terminal" data-panel="discovery">Progressive Discovery</button>
+              <button type="button" class="tab-btn is-active" role="tab" id="tab-discovery" aria-selected="true" aria-controls="panel-terminal" data-panel="discovery">Discovery</button>
               <button type="button" class="tab-btn" role="tab" id="tab-pipeline" aria-selected="false" aria-controls="panel-terminal" data-panel="pipeline">Bash Pipeline</button>
-              <button type="button" class="tab-btn" role="tab" id="tab-skills" aria-selected="false" aria-controls="panel-terminal" data-panel="skills">Global Skills</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-autolearn" aria-selected="false" aria-controls="panel-terminal" data-panel="autolearn">Autolearn</button>
               <button type="button" class="tab-btn" role="tab" id="tab-oauth" aria-selected="false" aria-controls="panel-terminal" data-panel="oauth">OAuth &amp; Vault</button>
             </div>
             <button type="button" class="copy-btn copy-btn-sm" id="copyTerminalBtn" aria-label="Copy terminal commands">Copy</button>
@@ -133,23 +200,23 @@ anycli call linear/create_issue --args '{"title":"Fix auth timeout","teamId":"EN
       </div>
     </section>
 
-    <section class="section" id="benchmarks" aria-labelledby="benchmarks-title">
+    <section class="section surface-alt" id="benchmarks" aria-labelledby="benchmarks-title">
       <div class="container">
         <div class="section-head">
           <h2 id="benchmarks-title">Measured Rust benchmarks</h2>
-          <p class="section-sub">Release numbers from <code class="cmd-inline">cargo run --release <span class="nowrap">--example</span> bench_search</code> on Apple Silicon arm64</p>
+          <p class="section-sub">Release numbers from <code>cargo run --release <span class="nowrap">--example</span> bench_search</code> on Apple Silicon arm64</p>
         </div>
 
         <div class="stat-grid">
           <article class="stat-card">
-            <p class="stat-label">MCP Tools p95 latency</p>
-            <p class="stat-value">0.128 <span class="stat-sep">/</span> 0.242 <span class="stat-sep">/</span> 0.412 ms</p>
-            <p class="stat-foot">200 / 1k / 2k docs · 1.000 MRR · 1.000 R@1</p>
+            <p class="stat-label">MCP Tools p95 across 2,000 docs</p>
+            <p class="stat-value">0.412 ms</p>
+            <p class="stat-foot">1.000 MRR · 1.000 R@1 · 15.66 ms build</p>
           </article>
           <article class="stat-card">
-            <p class="stat-label">Agent Skills p95 latency</p>
-            <p class="stat-value">0.053 <span class="stat-sep">/</span> 0.068 <span class="stat-sep">/</span> 0.105 ms</p>
-            <p class="stat-foot">200 / 500 / 1k docs · 1.000 MRR · 1.000 R@1</p>
+            <p class="stat-label">Agent Skills p95 across 1,000 docs</p>
+            <p class="stat-value">0.105 ms</p>
+            <p class="stat-foot">1.000 MRR · 1.000 R@1 · 13.62 ms build</p>
           </article>
           <article class="stat-card">
             <p class="stat-label">Single-binary cold start</p>
@@ -253,7 +320,7 @@ anycli call linear/create_issue --args '{"title":"Fix auth timeout","teamId":"EN
       </div>
     </section>
 
-    <section class="section surface-alt" id="security" aria-labelledby="security-title">
+    <section class="section" id="security" aria-labelledby="security-title">
       <div class="container">
         <div class="section-head">
           <h2 id="security-title">Security and cross-agent sync</h2>
@@ -263,25 +330,25 @@ anycli call linear/create_issue --args '{"title":"Fix auth timeout","teamId":"EN
         <div class="feature-grid">
           <article class="feature-card">
             <h3>AES-256-GCM Vault</h3>
-            <p>Generates a 256-bit <code>master.key</code> (<code>0600</code>) inside <code>~/.anycli</code> (<code>0700</code>) to encrypt <code>servers.enc</code> and <code>credentials.enc</code> with automatic secret redaction.</p>
+            <p>Generates a 256-bit <code>master.key</code> (<code>0600</code>) inside <code>~/.anycli</code> (<code>0700</code>) to encrypt <code>servers.enc</code> and <code>credentials.enc</code> with automatic secret redaction</p>
           </article>
           <article class="feature-card">
             <h3>OAuth 2.1 PKCE</h3>
-            <p>Supports RFC 9728, 8414, and 7591 loopback login with Dynamic Client Registration and <code>with_file_lock</code> concurrency-safe token rotation.</p>
+            <p>Supports RFC 9728, 8414, and 7591 loopback login with Dynamic Client Registration and <code>with_file_lock</code> concurrency-safe token rotation</p>
           </article>
           <article class="feature-card">
             <h3>Global Skills Sync</h3>
-            <p>Syncs canonical skills across <code>~/.agents</code>, <code>~/.claude</code>, <code>~/.codex</code>, <code>~/.gemini</code>, and <code>~/.cursor</code>, plus optional <code>anycli-autolearn</code>.</p>
+            <p>Syncs canonical skills across <code>~/.agents</code>, <code>~/.claude</code>, <code>~/.codex</code>, <code>~/.gemini</code>, and <code>~/.cursor</code>, plus optional <code>anycli-autolearn</code></p>
           </article>
           <article class="feature-card">
             <h3>Encrypted Backups</h3>
-            <p>Exports MCP servers, skills, and optional OAuth tokens into <code>scrypt</code> + <code>AES-256-GCM</code> <code>.anycli.enc</code> bundles with dry-run previews.</p>
+            <p>Exports MCP servers, skills, and optional OAuth tokens into <code>scrypt</code> + <code>AES-256-GCM</code> <code>.anycli.enc</code> bundles with dry-run previews</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="install" aria-labelledby="install-title">
+    <section class="section surface-alt" id="install" aria-labelledby="install-title">
       <div class="container">
         <div class="section-head">
           <h2 id="install-title">Local build and clean uninstall</h2>
@@ -296,8 +363,8 @@ anycli call linear/create_issue --args '{"title":"Fix auth timeout","teamId":"EN
             </div>
             <pre><code id="localInstallCmd">git clone https://github.com/alexfdez1010/anycli.git
 cd anycli
-./install.sh</code></pre>
-            <p class="cmd-note">Pass <code>--dev</code> to symlink <code>./target/release/anycli</code> or <code>--with-autolearn</code> to include self-improving skill distillation.</p>
+./install.sh --with-autolearn</code></pre>
+            <p class="cmd-note">Pass <code>--dev</code> to symlink <code>./target/release/anycli</code> or omit <code>--with-autolearn</code> for core skills only</p>
           </div>
 
           <div class="cmd-card">
@@ -306,7 +373,7 @@ cd anycli
               <button type="button" class="copy-btn copy-btn-sm" data-copy-target="uninstallCmd" aria-label="Copy uninstall command">Copy</button>
             </div>
             <pre><code id="uninstallCmd">./uninstall.sh</code></pre>
-            <p class="cmd-note">Preserves your encrypted vault and <code>master.key</code> unless <code>--purge</code> is passed.</p>
+            <p class="cmd-note">Preserves your encrypted vault and <code>master.key</code> unless <code>--purge</code> is passed</p>
           </div>
         </div>
       </div>
@@ -316,6 +383,7 @@ cd anycli
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
+        <img class="brand-icon" src="./assets/anycli-icon.svg" alt="" width="22" height="22">
         <span class="brand-wordmark">anycli</span>
         <span class="footer-meta">MIT License</span>
       </div>
