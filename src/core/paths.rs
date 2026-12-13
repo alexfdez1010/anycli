@@ -75,7 +75,10 @@ pub fn expand_tilde(input: &str) -> PathBuf {
     if input == "~" {
         return user_home_dir();
     }
-    if let Some(rest) = input.strip_prefix("~/").or_else(|| input.strip_prefix("~\\")) {
+    if let Some(rest) = input
+        .strip_prefix("~/")
+        .or_else(|| input.strip_prefix("~\\"))
+    {
         return user_home_dir().join(rest);
     }
     PathBuf::from(input)
@@ -168,7 +171,10 @@ impl AnycliPaths {
 pub fn ensure_dir_secure(dir_path: &Path) -> AnycliResult<()> {
     if !dir_path.exists() {
         fs::create_dir_all(dir_path).map_err(|e| {
-            AnycliError::io(format!("Failed to create directory {}: {e}", dir_path.display()))
+            AnycliError::io(format!(
+                "Failed to create directory {}: {e}",
+                dir_path.display()
+            ))
         })?;
     }
     #[cfg(unix)]

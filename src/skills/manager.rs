@@ -14,9 +14,7 @@ use crate::skills::scanner::{
 };
 use crate::skills::search::{rebuild_index as rebuild_search_index, search_skills};
 use crate::skills::validator::validate_skill_dir;
-use crate::types::skills::{
-    SkillIndexCache, SkillRecord, SkillSearchHit, SkillValidationResult,
-};
+use crate::types::skills::{SkillIndexCache, SkillRecord, SkillSearchHit, SkillValidationResult};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SkillResourceContent {
@@ -677,10 +675,8 @@ impl SkillsManager {
         let mut canonical_skills: Vec<(String, PathBuf)> = Vec::new();
         if self.paths.skills_dir.is_dir() {
             let mut entries = Vec::new();
-            for entry_res in fs::read_dir(&self.paths.skills_dir)? {
-                if let Ok(entry) = entry_res {
-                    entries.push(entry.path());
-                }
+            for entry in fs::read_dir(&self.paths.skills_dir)?.flatten() {
+                entries.push(entry.path());
             }
             entries.sort();
 

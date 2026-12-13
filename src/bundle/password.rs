@@ -35,7 +35,9 @@ pub fn resolve_password(opts: &PasswordOptions, mode: &str) -> AnycliResult<Stri
             AnycliError::validation(format!(
                 "Password environment variable '{trimmed_name}' is not set"
             ))
-            .with_hint(format!("Export {trimmed_name} or pass --password-file <PATH>"))
+            .with_hint(format!(
+                "Export {trimmed_name} or pass --password-file <PATH>"
+            ))
         })?;
         if val.is_empty() {
             return Err(AnycliError::validation(format!(

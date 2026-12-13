@@ -77,6 +77,17 @@ cargo test --test search_scale
 cargo run --release --example bench_search
 ```
 
+Measured release results (`cargo run --release --example bench_search`):
+
+| Corpus | Docs | R@1 | R@3 | R@5 | MRR | NDCG@5 | Build (ms) | p50 (ms) | p95 (ms) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| MCP Tools | 200 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 3.05 | 0.019 | 0.128 |
+| MCP Tools | 1,000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 9.52 | 0.047 | 0.242 |
+| MCP Tools | 2,000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 15.66 | 0.059 | 0.412 |
+| Skills | 200 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 3.25 | 0.015 | 0.053 |
+| Skills | 500 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 7.15 | 0.018 | 0.068 |
+| Skills | 1,000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 13.62 | 0.026 | 0.105 |
+
 ---
 
 ## MCP Hub & Transport Layer

@@ -41,12 +41,13 @@ pub fn write_success<T: Serialize>(
             let _ = writeln!(stdout, "{text}");
         }
         OutputFormat::Compact => {
-            let line = serde_json::to_string(&envelope).unwrap_or_else(|_| "{\"ok\":true}".to_string());
+            let line =
+                serde_json::to_string(&envelope).unwrap_or_else(|_| "{\"ok\":true}".to_string());
             let _ = writeln!(stdout, "{line}");
         }
         OutputFormat::Json => {
-            let line =
-                serde_json::to_string_pretty(&envelope).unwrap_or_else(|_| "{\"ok\":true}".to_string());
+            let line = serde_json::to_string_pretty(&envelope)
+                .unwrap_or_else(|_| "{\"ok\":true}".to_string());
             let _ = writeln!(stdout, "{line}");
         }
     }
@@ -76,8 +77,8 @@ pub fn write_error(err: &AnycliError, format: OutputFormat, command: Option<&str
         }
         OutputFormat::Compact => {
             let mut stdout = std::io::stdout().lock();
-            let line = serde_json::to_string(&envelope)
-                .unwrap_or_else(|_| "{\"ok\":false}".to_string());
+            let line =
+                serde_json::to_string(&envelope).unwrap_or_else(|_| "{\"ok\":false}".to_string());
             let _ = writeln!(stdout, "{line}");
         }
         OutputFormat::Json => {

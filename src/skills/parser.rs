@@ -76,7 +76,10 @@ pub(crate) fn extract_markdown_headings(body: &str) -> Vec<String> {
                             }
                         }
                         Some((open_ch, open_len)) => {
-                            if open_ch == first_ch && fence_len >= open_len && rest.trim().is_empty() {
+                            if open_ch == first_ch
+                                && fence_len >= open_len
+                                && rest.trim().is_empty()
+                            {
                                 active_fence = None;
                                 continue;
                             }
@@ -94,10 +97,7 @@ pub(crate) fn extract_markdown_headings(body: &str) -> Vec<String> {
         if (1..=3).contains(&hash_count) {
             let after_hashes = &trimmed[hash_count..];
             if after_hashes.starts_with(' ') || after_hashes.starts_with('\t') {
-                let heading = after_hashes
-                    .trim()
-                    .trim_end_matches('#')
-                    .trim();
+                let heading = after_hashes.trim().trim_end_matches('#').trim();
                 if !heading.is_empty() {
                     headings.push(heading.to_string());
                 }

@@ -79,31 +79,21 @@ pub struct OAuthLoginResult {
     pub scopes: Vec<String>,
 }
 
+pub type AuthUrlCallback = Box<dyn FnOnce(&str) + Send>;
+
+#[derive(Default)]
 pub struct OAuthLoginOptions {
     pub no_browser: bool,
     pub timeout_ms: Option<u64>,
     pub scopes: Option<Vec<String>>,
     pub callback_port: Option<u16>,
-    pub on_auth_url: Option<Box<dyn FnOnce(&str) + Send>>,
-}
-
-impl Default for OAuthLoginOptions {
-    fn default() -> Self {
-        Self {
-            no_browser: false,
-            timeout_ms: None,
-            scopes: None,
-            callback_port: None,
-            on_auth_url: None,
-        }
-    }
+    pub on_auth_url: Option<AuthUrlCallback>,
 }
 
 /// Validates that a URL uses an explicit `http` or `https` scheme and includes a host.
 pub fn validate_http_url(raw: &str, label: &str) -> AnycliResult<Url> {
-    let parsed = Url::parse(raw.trim()).map_err(|err| {
-        AnycliError::validation(format!("Invalid {label} URL '{raw}': {err}"))
-    })?;
+    let parsed = Url::parse(raw.trim())
+        .map_err(|err| AnycliError::validation(format!("Invalid {label} URL '{raw}': {err}")))?;
     match parsed.scheme() {
         "http" | "https" if parsed.host_str().is_some() => Ok(parsed),
         scheme => Err(AnycliError::validation(format!(
@@ -239,7 +229,7 @@ pub fn open_browser(url: &str) -> AnycliResult<()> {
             .stderr(Stdio::null())
             .spawn()
             .map_err(|e| AnycliError::io(format!("Failed to launch browser with 'open': {e}")))?;
-        return Ok(());
+        Ok(())
     }
 
     #[cfg(target_os = "linux")]
@@ -316,7 +306,9 @@ fn build_auth_server_candidates(issuer_url: &Url) -> AnycliResult<Vec<Url>> {
     let mut raw_candidates = Vec::new();
 
     if !path.is_empty() {
-        raw_candidates.push(format!("{origin}/.well-known/oauth-authorization-server/{path}"));
+        raw_candidates.push(format!(
+            "{origin}/.well-known/oauth-authorization-server/{path}"
+        ));
         raw_candidates.push(format!("{origin}/.well-known/openid-configuration/{path}"));
         raw_candidates.push(format!("{origin}/{path}/.well-known/openid-configuration"));
     }
@@ -458,7 +450,9 @@ async fn register_dynamic_client(
 
     resp.json::<DynamicClientRegistrationResponse>()
         .await
-        .map_err(|e| AnycliError::connection(format!("Invalid dynamic client registration response: {e}")))
+        .map_err(|e| {
+            AnycliError::connection(format!("Invalid dynamic client registration response: {e}"))
+        })
 }
 
 fn sanitize_lock_name(server_name: &str) -> String {
@@ -478,7 +472,9 @@ fn is_credential_fresh(cred: &StoredOAuthCredential) -> bool {
     match cred.expires_at.as_deref() {
         None => true,
         Some(raw) => match chrono::DateTime::parse_from_rfc3339(raw) {
-            Ok(dt) => dt.with_timezone(&Utc) > Utc::now() + ChronoDuration::seconds(EXPIRY_SKEW_SECONDS),
+            Ok(dt) => {
+                dt.with_timezone(&Utc) > Utc::now() + ChronoDuration::seconds(EXPIRY_SKEW_SECONDS)
+            }
             Err(_) => false,
         },
     }
@@ -870,18 +866,19 @@ pub async fn login_oauth_server(
     let prm = discover_protected_resource_metadata(
         &http_client,
         &server_url,
-        challenge.as_ref().and_then(|c| c.resource_metadata.as_deref()),
+        challenge
+            .as_ref()
+            .and_then(|c| c.resource_metadata.as_deref()),
     )
     .await;
 
-    let issuer_url = if let Some(issuer_raw) =
-        prm.as_ref().and_then(|p| p.authorization_servers.first())
-    {
-        validate_http_url(issuer_raw, "authorization server")?
-    } else {
-        Url::parse(&origin_string(&server_url)?)
-            .map_err(|e| AnycliError::validation(format!("Invalid issuer URL: {e}")))?
-    };
+    let issuer_url =
+        if let Some(issuer_raw) = prm.as_ref().and_then(|p| p.authorization_servers.first()) {
+            validate_http_url(issuer_raw, "authorization server")?
+        } else {
+            Url::parse(&origin_string(&server_url)?)
+                .map_err(|e| AnycliError::validation(format!("Invalid issuer URL: {e}")))?
+        };
 
     let as_meta = discover_authorization_server_metadata(&http_client, &issuer_url).await?;
 
@@ -949,7 +946,8 @@ pub async fn login_oauth_server(
         .and_then(|p| p.resource.clone())
         .unwrap_or_else(|| normalize_resource_url(&server_url));
 
-    let mut auth_url = validate_http_url(&as_meta.authorization_endpoint, "authorization_endpoint")?;
+    let mut auth_url =
+        validate_http_url(&as_meta.authorization_endpoint, "authorization_endpoint")?;
     {
         let mut pairs = auth_url.query_pairs_mut();
         pairs.append_pair("response_type", "code");
@@ -976,8 +974,7 @@ pub async fn login_oauth_server(
     let timeout = Duration::from_millis(opts.timeout_ms.unwrap_or(DEFAULT_OAUTH_TIMEOUT_MS));
     let auth_code = wait_for_loopback_callback(listener, &state, timeout).await?;
 
-    let token_endpoint =
-        validate_http_url(&as_meta.token_endpoint, "token_endpoint")?.to_string();
+    let token_endpoint = validate_http_url(&as_meta.token_endpoint, "token_endpoint")?.to_string();
     let mut form: Vec<(&str, String)> = vec![
         ("grant_type", "authorization_code".to_string()),
         ("code", auth_code),
@@ -1027,7 +1024,11 @@ pub async fn login_oauth_server(
     });
     let final_scopes = stored_scope
         .as_deref()
-        .map(|s| s.split_whitespace().map(ToOwned::to_owned).collect::<Vec<_>>())
+        .map(|s| {
+            s.split_whitespace()
+                .map(ToOwned::to_owned)
+                .collect::<Vec<_>>()
+        })
         .unwrap_or(resolved_scopes);
 
     let cred = StoredOAuthCredential {

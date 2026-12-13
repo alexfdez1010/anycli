@@ -224,7 +224,11 @@ echo "hello"
     fs::create_dir_all(skill_dir.join(".git")).unwrap();
     fs::write(skill_dir.join(".git/config"), "[core]").unwrap();
     fs::create_dir_all(skill_dir.join("node_modules/pkg")).unwrap();
-    fs::write(skill_dir.join("node_modules/pkg/index.js"), "module.exports = {}").unwrap();
+    fs::write(
+        skill_dir.join("node_modules/pkg/index.js"),
+        "module.exports = {}",
+    )
+    .unwrap();
 
     #[cfg(unix)]
     make_symlink(&outside, &skill_dir.join("scripts/leak.sh"));
@@ -373,7 +377,11 @@ fn validator_enforces_errors_and_warnings() {
     fs::create_dir_all(clean.join("references")).unwrap();
     fs::write(clean.join("references/guide.md"), "# Guide\n").unwrap();
     fs::create_dir_all(clean.join("scripts")).unwrap();
-    fs::write(clean.join("scripts/build.sh"), "#!/usr/bin/env bash\necho ok\n").unwrap();
+    fs::write(
+        clean.join("scripts/build.sh"),
+        "#!/usr/bin/env bash\necho ok\n",
+    )
+    .unwrap();
 
     let clean_res = validate_skill_dir(&clean);
     assert!(clean_res.valid);
@@ -385,19 +393,15 @@ fn validator_enforces_errors_and_warnings() {
     fs::create_dir_all(&missing_md).unwrap();
     let res_missing = validate_skill_dir(&missing_md);
     assert!(!res_missing.valid);
-    assert!(res_missing.errors.iter().any(|e| e.code == "MISSING_SKILL_MD"));
+    assert!(res_missing
+        .errors
+        .iter()
+        .any(|e| e.code == "MISSING_SKILL_MD"));
 
     // 3. Invalid name, folder mismatch, and overly long description -> errors
     let bad_meta = tmp.path().join("bad-meta");
     let long_desc = "x".repeat(1025);
-    write_skill_files(
-        &bad_meta,
-        "Wrong_Name",
-        &long_desc,
-        &[],
-        &[],
-        "# Body\n",
-    );
+    write_skill_files(&bad_meta, "Wrong_Name", &long_desc, &[], &[], "# Body\n");
     let res_bad = validate_skill_dir(&bad_meta);
     assert!(!res_bad.valid);
     assert!(res_bad.errors.iter().any(|e| e.code == "INVALID_NAME"));
@@ -538,8 +542,11 @@ fn manager_progressive_disclosure_and_path_traversal_guard() {
         "# Steps\n\nRead `references/rules.md`.\n",
     );
     fs::create_dir_all(skill_dir.join("references")).unwrap();
-    fs::write(skill_dir.join("references/rules.md"), "# Audit Rules\n1. Use pagination.\n")
-        .unwrap();
+    fs::write(
+        skill_dir.join("references/rules.md"),
+        "# Audit Rules\n1. Use pagination.\n",
+    )
+    .unwrap();
 
     let outside_secret = h._root.path().join("host_secret.txt");
     fs::write(&outside_secret, "TOP_SECRET").unwrap();
@@ -695,7 +702,10 @@ fn manager_add_local_and_git_sync_global_and_remove() {
     );
 
     // Remove both skills and verify global targets cleaned up
-    let rm1 = h.manager.remove("local-linter").expect("remove local-linter");
+    let rm1 = h
+        .manager
+        .remove("local-linter")
+        .expect("remove local-linter");
     assert!(rm1.removed);
     assert!(!h.paths.skills_dir.join("local-linter").exists());
     assert!(fs::symlink_metadata(&agents_dst).is_err());
@@ -951,8 +961,18 @@ fn scale_500_skills_cold_vs_warm_speedup_recall_and_p95_latency() {
 
     // Fill remaining 480 distinct distractor skills
     let domains = [
-        "billing", "analytics", "catalog", "inventory", "reporting", "logging", "scheduler",
-        "notifier", "exporter", "importer", "validator", "formatter",
+        "billing",
+        "analytics",
+        "catalog",
+        "inventory",
+        "reporting",
+        "logging",
+        "scheduler",
+        "notifier",
+        "exporter",
+        "importer",
+        "validator",
+        "formatter",
     ];
     let topics = [
         "csv", "parquet", "avro", "markdown", "yaml", "toml", "webhook", "cron", "sftp", "smtp",
@@ -1080,7 +1100,10 @@ fn manager_list_validate_and_rebuild_index_with_cwd_and_field_ranking() {
     );
 
     // Level 1 list with cwd discovers both global and project-local skills
-    let all = h.manager.list(Some(&project_dir), None, None).expect("list all");
+    let all = h
+        .manager
+        .list(Some(&project_dir), None, None)
+        .expect("list all");
     assert_eq!(all.len(), 2);
 
     let filtered = h

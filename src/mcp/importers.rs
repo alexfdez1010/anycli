@@ -121,9 +121,8 @@ fn infer_transport(
 }
 
 fn parse_codex_toml(raw: &str, now: &str) -> AnycliResult<Vec<McpServerConfig>> {
-    let parsed: CodexFile = toml::from_str(raw).map_err(|e| {
-        AnycliError::validation(format!("Failed to parse Codex TOML config: {e}"))
-    })?;
+    let parsed: CodexFile = toml::from_str(raw)
+        .map_err(|e| AnycliError::validation(format!("Failed to parse Codex TOML config: {e}")))?;
 
     let mut servers = Vec::with_capacity(parsed.mcp_servers.len());
     for (name, entry) in parsed.mcp_servers {
@@ -141,10 +140,7 @@ fn parse_codex_toml(raw: &str, now: &str) -> AnycliResult<Vec<McpServerConfig>> 
             merged_headers.extend(h);
         }
 
-        let auth = match entry
-            .bearer_token_env_var
-            .filter(|v| !v.trim().is_empty())
-        {
+        let auth = match entry.bearer_token_env_var.filter(|v| !v.trim().is_empty()) {
             Some(env_var) => McpAuthConfig::Bearer {
                 token: None,
                 token_env: Some(env_var),
@@ -202,7 +198,11 @@ fn value_to_string_map(val: Option<&Value>) -> Option<BTreeMap<String, String>> 
     }
 }
 
-fn parse_json_server_entry(name: String, obj: &serde_json::Map<String, Value>, now: &str) -> AnycliResult<McpServerConfig> {
+fn parse_json_server_entry(
+    name: String,
+    obj: &serde_json::Map<String, Value>,
+    now: &str,
+) -> AnycliResult<McpServerConfig> {
     let explicit_type = obj
         .get("transport")
         .or_else(|| obj.get("type"))
@@ -227,7 +227,10 @@ fn parse_json_server_entry(name: String, obj: &serde_json::Map<String, Value>, n
             .collect::<Vec<_>>()
     });
     let env = value_to_string_map(obj.get("env"));
-    let cwd = obj.get("cwd").and_then(Value::as_str).map(ToOwned::to_owned);
+    let cwd = obj
+        .get("cwd")
+        .and_then(Value::as_str)
+        .map(ToOwned::to_owned);
     let headers = value_to_string_map(obj.get("headers"));
     let header_env = value_to_string_map(obj.get("headerEnv"));
 
@@ -315,9 +318,8 @@ fn parse_json_config(raw: &str, now: &str) -> AnycliResult<Vec<McpServerConfig>>
     if let Some(arr) = obj.get("servers").and_then(Value::as_array) {
         let mut servers = Vec::with_capacity(arr.len());
         for item in arr {
-            let cfg: McpServerConfig = serde_json::from_value(item.clone()).map_err(|e| {
-                AnycliError::validation(format!("Invalid MCP server entry: {e}"))
-            })?;
+            let cfg: McpServerConfig = serde_json::from_value(item.clone())
+                .map_err(|e| AnycliError::validation(format!("Invalid MCP server entry: {e}")))?;
             servers.push(cfg);
         }
         return Ok(servers);
@@ -329,17 +331,13 @@ fn parse_json_config(raw: &str, now: &str) -> AnycliResult<Vec<McpServerConfig>>
         .or_else(|| obj.get("mcp_servers"))
         .and_then(Value::as_object)
         .ok_or_else(|| {
-            AnycliError::validation(
-                "MCP config JSON does not contain 'mcpServers' or 'servers'.",
-            )
+            AnycliError::validation("MCP config JSON does not contain 'mcpServers' or 'servers'.")
         })?;
 
     let mut servers = Vec::with_capacity(map_val.len());
     for (name, val) in map_val {
         let entry_obj = val.as_object().ok_or_else(|| {
-            AnycliError::validation(format!(
-                "MCP server entry '{name}' must be a JSON object."
-            ))
+            AnycliError::validation(format!("MCP server entry '{name}' must be a JSON object."))
         })?;
         servers.push(parse_json_server_entry(name.clone(), entry_obj, now)?);
     }

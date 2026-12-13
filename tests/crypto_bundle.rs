@@ -399,9 +399,18 @@ fn master_key_parsing_precedence_creation_and_rotation() {
     let raw_bytes = [0xab_u8; 32];
     let hex_str = hex::encode(raw_bytes);
     let b64_str = STANDARD.encode(raw_bytes);
-    assert_eq!(parse_master_key(&format!("  {hex_str}\n")).unwrap(), raw_bytes);
-    assert_eq!(parse_master_key(&hex_str.to_uppercase()).unwrap(), raw_bytes);
-    assert_eq!(parse_master_key(&format!(" {b64_str} ")).unwrap(), raw_bytes);
+    assert_eq!(
+        parse_master_key(&format!("  {hex_str}\n")).unwrap(),
+        raw_bytes
+    );
+    assert_eq!(
+        parse_master_key(&hex_str.to_uppercase()).unwrap(),
+        raw_bytes
+    );
+    assert_eq!(
+        parse_master_key(&format!(" {b64_str} ")).unwrap(),
+        raw_bytes
+    );
 
     assert!(parse_master_key("").is_err());
     assert!(parse_master_key("abcd").is_err());
@@ -432,11 +441,8 @@ fn master_key_parsing_precedence_creation_and_rotation() {
 
     // Vault backed by file key + rotation
     let vault_path = paths.vault_dir.join("test.enc");
-    let vault = EncryptedVault::<BTreeMap<String, String>>::new(
-        vault_path.clone(),
-        "test-vault",
-        created,
-    );
+    let vault =
+        EncryptedVault::<BTreeMap<String, String>>::new(vault_path.clone(), "test-vault", created);
     let mut initial = BTreeMap::new();
     initial.insert("api".to_string(), "token-1".to_string());
     vault.write(&initial).unwrap();
@@ -452,11 +458,17 @@ fn master_key_parsing_precedence_creation_and_rotation() {
     rotate_master_key(&paths, |old_key, new_key| {
         assert_eq!(old_key, created);
         assert_ne!(old_key, new_key);
-        let old_v =
-            EncryptedVault::<BTreeMap<String, String>>::new(vault_path.clone(), "test-vault", old_key);
+        let old_v = EncryptedVault::<BTreeMap<String, String>>::new(
+            vault_path.clone(),
+            "test-vault",
+            old_key,
+        );
         let data = old_v.read_or_default(BTreeMap::new)?;
-        let new_v =
-            EncryptedVault::<BTreeMap<String, String>>::new(vault_path.clone(), "test-vault", new_key);
+        let new_v = EncryptedVault::<BTreeMap<String, String>>::new(
+            vault_path.clone(),
+            "test-vault",
+            new_key,
+        );
         new_v.write(&data)?;
         Ok(())
     })
@@ -472,10 +484,7 @@ fn master_key_parsing_precedence_creation_and_rotation() {
     let stale_vault =
         EncryptedVault::<BTreeMap<String, String>>::new(vault_path, "test-vault", created);
     assert_eq!(
-        stale_vault
-            .read_or_default(BTreeMap::new)
-            .unwrap_err()
-            .code,
+        stale_vault.read_or_default(BTreeMap::new).unwrap_err().code,
         ErrorCode::CryptoError
     );
 
@@ -614,11 +623,7 @@ fn password_resolution_sources_and_non_interactive_error() {
         let err = resolve_password(&PasswordOptions::default(), "export").unwrap_err();
         assert_eq!(err.code, ErrorCode::ValidationError);
         assert!(err.message.contains("non-interactive"));
-        assert!(err
-            .hint
-            .as_deref()
-            .unwrap_or("")
-            .contains("--password-env"));
+        assert!(err.hint.as_deref().unwrap_or("").contains("--password-env"));
     }
 }
 
@@ -741,7 +746,10 @@ fn bundle_export_import_roundtrip_scopes_and_strategies() {
     assert_eq!(merge_report.credentials.skipped, vec!["github"]);
     assert_eq!(merge_report.skills.skipped, vec!["code-review"]);
     assert_eq!(merge_report.warnings.len(), 3);
-    assert_eq!(merge_targets.servers["github"].url.as_deref(), Some("https://old"));
+    assert_eq!(
+        merge_targets.servers["github"].url.as_deref(),
+        Some("https://old")
+    );
     assert_eq!(merge_targets.credentials["github"].access_token, "old-tok");
     assert_eq!(merge_targets.sync_calls, 0);
 
@@ -801,7 +809,10 @@ fn bundle_export_import_roundtrip_scopes_and_strategies() {
         overwrite_targets.servers["github"].url.as_deref(),
         Some("https://api.github.com/mcp")
     );
-    assert_eq!(overwrite_targets.credentials["github"].access_token, "tok-abc");
+    assert_eq!(
+        overwrite_targets.credentials["github"].access_token,
+        "tok-abc"
+    );
     assert_eq!(
         overwrite_targets.skill_overwrites,
         vec![("code-review".to_string(), true)]

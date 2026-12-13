@@ -143,7 +143,10 @@ for line in sys.stdin:
 
     let now = Utc::now().to_rfc3339();
     let mut env = BTreeMap::new();
-    env.insert("SECRET_API_KEY".to_string(), "super-secret-env-value".to_string());
+    env.insert(
+        "SECRET_API_KEY".to_string(),
+        "super-secret-env-value".to_string(),
+    );
 
     McpServerConfig {
         name: name.to_string(),
@@ -152,7 +155,11 @@ for line in sys.stdin:
         description: Some("Mock stdio MCP server".to_string()),
         tags: Some(vec!["mock".to_string()]),
         command: Some("python3".to_string()),
-        args: Some(vec!["-u".to_string(), "-c".to_string(), py_script.to_string()]),
+        args: Some(vec![
+            "-u".to_string(),
+            "-c".to_string(),
+            py_script.to_string(),
+        ]),
         env: Some(env),
         cwd: None,
         url: None,
@@ -608,7 +615,10 @@ async fn handle_mock_http_connection(
                         )
                     }
                 } else {
-                    ("400 Bad Request", json!({"error": "invalid_grant"}).to_string())
+                    (
+                        "400 Bad Request",
+                        json!({"error": "invalid_grant"}).to_string(),
+                    )
                 }
             } else if grant_type == "refresh_token" {
                 let rt = params.get("refresh_token").cloned().unwrap_or_default();
@@ -775,8 +785,11 @@ async fn handle_mock_http_connection(
     send_resp(stream, "404 Not Found", vec![], "not found".to_string()).await;
 }
 
-async fn spawn_oauth_http_server() -> (String, Arc<Mutex<OAuthMockState>>, tokio::task::JoinHandle<()>)
-{
+async fn spawn_oauth_http_server() -> (
+    String,
+    Arc<Mutex<OAuthMockState>>,
+    tokio::task::JoinHandle<()>,
+) {
     let listener = TcpListener::bind(("127.0.0.1", 0))
         .await
         .expect("bind mock oauth http");

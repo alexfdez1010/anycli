@@ -10,9 +10,10 @@ pub enum McpTransportType {
     Sse,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum McpAuthConfig {
+    #[default]
     None,
     Bearer {
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -30,12 +31,6 @@ pub enum McpAuthConfig {
         #[serde(rename = "callbackPort", skip_serializing_if = "Option::is_none")]
         callback_port: Option<u16>,
     },
-}
-
-impl Default for McpAuthConfig {
-    fn default() -> Self {
-        Self::None
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

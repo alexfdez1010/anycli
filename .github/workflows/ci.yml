@@ -44,14 +44,25 @@ jobs:
 
       - name: Isolated installer smoke test
         run: |
+          export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+          export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
           TMP_HOME=$(mktemp -d)
           trap 'rm -rf "$TMP_HOME"' EXIT
 
           HOME="$TMP_HOME" ./install.sh --dev
-          "$TMP_HOME/.local/bin/anycli" doctor --compact
-          "$TMP_HOME/.local/bin/anycli" skills list --compact
-          "$TMP_HOME/.local/bin/anycli" skills validate ./skills/anycli-mcp --compact
-          "$TMP_HOME/.local/bin/anycli" skills validate ./skills/anycli-skills --compact
+          test -d "$TMP_HOME/.agents/skills/anycli-mcp"
+          test -d "$TMP_HOME/.agents/skills/anycli-skills"
+          test ! -e "$TMP_HOME/.agents/skills/anycli-autolearn"
+
+          HOME="$TMP_HOME" ./install.sh --dev --with-autolearn
+          test -d "$TMP_HOME/.agents/skills/anycli-autolearn"
+          test -d "$TMP_HOME/.claude/skills/anycli-autolearn"
+
+          HOME="$TMP_HOME" "$TMP_HOME/.local/bin/anycli" doctor --compact
+          HOME="$TMP_HOME" "$TMP_HOME/.local/bin/anycli" skills list --compact
+          HOME="$TMP_HOME" "$TMP_HOME/.local/bin/anycli" skills validate ./skills/anycli-mcp --compact
+          HOME="$TMP_HOME" "$TMP_HOME/.local/bin/anycli" skills validate ./skills/anycli-skills --compact
+          HOME="$TMP_HOME" "$TMP_HOME/.local/bin/anycli" skills validate ./skills/optional/anycli-autolearn --compact
 
           HOME="$TMP_HOME" ./uninstall.sh --purge
           test ! -e "$TMP_HOME/.local/bin/anycli"

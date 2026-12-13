@@ -164,7 +164,10 @@ pub struct McpClient {
 }
 
 fn jsonrpc_error_to_anycli(err_obj: &Value) -> AnycliError {
-    let code = err_obj.get("code").and_then(Value::as_i64).unwrap_or(-32000);
+    let code = err_obj
+        .get("code")
+        .and_then(Value::as_i64)
+        .unwrap_or(-32000);
     let message = err_obj
         .get("message")
         .and_then(Value::as_str)
@@ -181,17 +184,11 @@ fn jsonrpc_error_to_anycli(err_obj: &Value) -> AnycliError {
     err
 }
 
-fn extract_jsonrpc_response(
-    payload: &Value,
-    expected_id: u64,
-) -> Option<AnycliResult<Value>> {
+fn extract_jsonrpc_response(payload: &Value, expected_id: u64) -> Option<AnycliResult<Value>> {
     let obj = payload.as_object()?;
     let id_val = obj.get("id")?;
     let matches_id = id_val.as_u64() == Some(expected_id)
-        || id_val
-            .as_str()
-            .and_then(|s| s.parse::<u64>().ok())
-            == Some(expected_id);
+        || id_val.as_str().and_then(|s| s.parse::<u64>().ok()) == Some(expected_id);
     if !matches_id {
         return None;
     }
@@ -227,9 +224,8 @@ fn build_custom_headers(server: &McpServerConfig) -> AnycliResult<HeaderMap> {
     }
 
     for (k, v) in merged {
-        let name = HeaderName::from_bytes(k.as_bytes()).map_err(|e| {
-            AnycliError::validation(format!("Invalid HTTP header name '{k}': {e}"))
-        })?;
+        let name = HeaderName::from_bytes(k.as_bytes())
+            .map_err(|e| AnycliError::validation(format!("Invalid HTTP header name '{k}': {e}")))?;
         let value = HeaderValue::from_str(&v).map_err(|e| {
             AnycliError::validation(format!("Invalid HTTP header value for '{k}': {e}"))
         })?;
@@ -310,7 +306,10 @@ async fn try_refresh_after_401(
         .and_then(|c| c.refresh_token)
         .is_some_and(|t| !t.trim().is_empty());
     if !has_refresh {
-        return Err(auth_required_401_error(server, "no refresh token available"));
+        return Err(auth_required_401_error(
+            server,
+            "no refresh token available",
+        ));
     }
     let rejected_token = rejected_auth_header
         .and_then(|h| h.to_str().ok())
@@ -377,7 +376,10 @@ impl McpClient {
 
     fn apply_server_info(&mut self, init_result: &Value) {
         if let Some(info) = init_result.get("serverInfo") {
-            let name = info.get("name").and_then(Value::as_str).map(ToOwned::to_owned);
+            let name = info
+                .get("name")
+                .and_then(Value::as_str)
+                .map(ToOwned::to_owned);
             let version = info
                 .get("version")
                 .and_then(Value::as_str)
@@ -405,7 +407,12 @@ impl McpClient {
         if let Some(args) = &server.args {
             cmd.args(args);
         }
-        if let Some(cwd) = server.cwd.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        if let Some(cwd) = server
+            .cwd
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
             cmd.current_dir(cwd);
         }
         if let Some(env_map) = &server.env {
@@ -493,10 +500,7 @@ impl McpClient {
         timeout: Duration,
     ) -> AnycliResult<Self> {
         let raw_url = server.url.as_deref().ok_or_else(|| {
-            AnycliError::validation(format!(
-                "HTTP server '{}' is missing a 'url'.",
-                server.name
-            ))
+            AnycliError::validation(format!("HTTP server '{}' is missing a 'url'.", server.name))
         })?;
         let url = validate_http_url(raw_url, "MCP server")?;
         let http_client = reqwest::Client::builder()
@@ -547,9 +551,7 @@ impl McpClient {
                 }
                 let init_result = result?;
                 client.apply_server_info(&init_result);
-                let _ = client
-                    .notify("notifications/initialized", json!({}))
-                    .await;
+                let _ = client.notify("notifications/initialized", json!({})).await;
                 Ok(client)
             }
             Err(err) => Err(err),
@@ -563,10 +565,7 @@ impl McpClient {
         timeout: Duration,
     ) -> AnycliResult<Self> {
         let raw_url = server.url.as_deref().ok_or_else(|| {
-            AnycliError::validation(format!(
-                "SSE server '{}' is missing a 'url'.",
-                server.name
-            ))
+            AnycliError::validation(format!("SSE server '{}' is missing a 'url'.", server.name))
         })?;
         let base_url = validate_http_url(raw_url, "MCP SSE server")?;
         let http_client = reqwest::Client::builder()
@@ -601,14 +600,9 @@ impl McpClient {
                 })?;
 
             if candidate.status() == reqwest::StatusCode::UNAUTHORIZED {
-                if let Some(new_auth) = try_refresh_after_401(
-                    paths,
-                    creds,
-                    server,
-                    &http_client,
-                    auth_header.as_ref(),
-                )
-                .await?
+                if let Some(new_auth) =
+                    try_refresh_after_401(paths, creds, server, &http_client, auth_header.as_ref())
+                        .await?
                 {
                     let retry_req = http_client
                         .get(base_url.clone())
@@ -669,8 +663,9 @@ impl McpClient {
                                     let resolved = base_for_task
                                         .join(data.trim())
                                         .and_then(|u| {
-                                            validate_http_url(u.as_str(), "SSE endpoint")
-                                                .map_err(|_| url::ParseError::RelativeUrlWithoutBase)
+                                            validate_http_url(u.as_str(), "SSE endpoint").map_err(
+                                                |_| url::ParseError::RelativeUrlWithoutBase,
+                                            )
                                         })
                                         .map_err(|e| {
                                             AnycliError::connection(format!(
@@ -687,7 +682,8 @@ impl McpClient {
                                         id_val.as_str().and_then(|s| s.parse::<u64>().ok())
                                     }) {
                                         if let Some(tx) = pending_reader.lock().await.remove(&id) {
-                                            if let Some(res) = extract_jsonrpc_response(&value, id) {
+                                            if let Some(res) = extract_jsonrpc_response(&value, id)
+                                            {
                                                 let _ = tx.send(res);
                                             }
                                         }
@@ -1025,6 +1021,7 @@ impl McpClient {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn post_with_401_retry(
         &self,
         url: &Url,

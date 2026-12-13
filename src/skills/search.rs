@@ -9,9 +9,7 @@ use crate::core::paths::{ensure_dir_secure, AnycliPaths};
 use crate::search::{BM25FInvertedIndex, FieldSpec, IndexDocument};
 use crate::skills::parser::path_mtime_ms;
 use crate::skills::scanner::{matches_skill_filters, scan_skill_roots};
-use crate::types::skills::{
-    SkillIndexCache, SkillIndexDocument, SkillRecord, SkillSearchHit,
-};
+use crate::types::skills::{SkillIndexCache, SkillIndexDocument, SkillRecord, SkillSearchHit};
 
 const SKILL_INDEX_VERSION: u32 = 1;
 
@@ -96,11 +94,7 @@ fn record_to_index_doc(rec: SkillRecord) -> SkillIndexDocument {
         triggers: rec.triggers,
         headings: rec.headings,
         body: rec.body,
-        resource_filenames: rec
-            .resources
-            .into_iter()
-            .map(|r| r.relative_path)
-            .collect(),
+        resource_filenames: rec.resources.into_iter().map(|r| r.relative_path).collect(),
         skill_dir: rec.skill_dir,
         real_skill_dir: rec.real_skill_dir,
         source_root: rec.source_root,
@@ -285,8 +279,8 @@ pub fn search_loaded_index(
         return Vec::new();
     }
 
-    let has_filters = tag.is_some_and(|s| !s.trim().is_empty())
-        || source.is_some_and(|s| !s.trim().is_empty());
+    let has_filters =
+        tag.is_some_and(|s| !s.trim().is_empty()) || source.is_some_and(|s| !s.trim().is_empty());
 
     let query_limit = if has_filters {
         cache.documents.len()
@@ -348,5 +342,7 @@ pub fn search_skills(
         return Err(AnycliError::validation("Search query cannot be empty"));
     }
     let (cache, index) = load_or_build_skill_index(paths, roots)?;
-    Ok(search_loaded_index(&cache, &index, query, tag, source, limit))
+    Ok(search_loaded_index(
+        &cache, &index, query, tag, source, limit,
+    ))
 }

@@ -95,10 +95,8 @@ pub fn scan_skill_roots(roots: &[PathBuf]) -> AnycliResult<Vec<SkillRecord>> {
         })?;
 
         let mut child_paths = Vec::new();
-        for entry_res in entries {
-            if let Ok(entry) = entry_res {
-                child_paths.push(entry.path());
-            }
+        for entry in entries.flatten() {
+            child_paths.push(entry.path());
         }
         child_paths.sort();
 
@@ -121,7 +119,11 @@ pub fn scan_skill_roots(roots: &[PathBuf]) -> AnycliResult<Vec<SkillRecord>> {
         }
     }
 
-    records.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.skill_dir.cmp(&b.skill_dir)));
+    records.sort_by(|a, b| {
+        a.name
+            .cmp(&b.name)
+            .then_with(|| a.skill_dir.cmp(&b.skill_dir))
+    });
     Ok(records)
 }
 

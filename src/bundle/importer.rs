@@ -145,6 +145,7 @@ fn validate_envelope(envelope: &EncryptedBundleEnvelope) -> AnycliResult<()> {
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn apply_item_strategy<F>(
     name: &str,
     existing: &mut HashSet<String>,

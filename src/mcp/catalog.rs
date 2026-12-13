@@ -253,10 +253,8 @@ impl ToolCatalog {
                         message: err.message.clone(),
                         at: now.clone(),
                     };
-                    let entry = index
-                        .servers
-                        .entry(server.name.clone())
-                        .or_insert_with(|| ServerCatalogSnapshot {
+                    let entry = index.servers.entry(server.name.clone()).or_insert_with(|| {
+                        ServerCatalogSnapshot {
                             server_name: server.name.clone(),
                             transport: server.transport,
                             synced_at: now.clone(),
@@ -265,7 +263,8 @@ impl ToolCatalog {
                             resources: Vec::new(),
                             prompts: Vec::new(),
                             last_error: None,
-                        });
+                        }
+                    });
                     entry.last_error = Some(cat_err.clone());
                     outcomes.push(ServerSyncOutcome {
                         server: server.name,

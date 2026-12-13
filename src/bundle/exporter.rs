@@ -210,12 +210,12 @@ pub fn export_bundle(
 
     let json_bytes = serde_json::to_vec(&payload)?;
     let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
-    encoder.write_all(&json_bytes).map_err(|e| {
-        AnycliError::bundle(format!("Failed to compress bundle payload: {e}"))
-    })?;
-    let compressed = encoder.finish().map_err(|e| {
-        AnycliError::bundle(format!("Failed to finalize gzip bundle stream: {e}"))
-    })?;
+    encoder
+        .write_all(&json_bytes)
+        .map_err(|e| AnycliError::bundle(format!("Failed to compress bundle payload: {e}")))?;
+    let compressed = encoder
+        .finish()
+        .map_err(|e| AnycliError::bundle(format!("Failed to finalize gzip bundle stream: {e}")))?;
 
     let mut salt = [0u8; BUNDLE_SALT_LEN];
     OsRng.fill_bytes(&mut salt);

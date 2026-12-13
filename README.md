@@ -254,7 +254,16 @@ cargo test --test search_scale
 cargo run --release --example bench_search
 ```
 
-> **Note:** Exact measured index build and query latency numbers from `cargo run --release --example bench_search` will be added here in the Wave C verification pass.
+> **Measured release benchmark** (`cargo run --release --example bench_search`, Apple Silicon arm64):
+>
+> | Corpus | Docs | R@1 | R@3 | R@5 | MRR | NDCG@5 | Build | p50 | p95 |
+> | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+> | **MCP Tools** | 200 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 3.05 ms | 0.019 ms | 0.128 ms |
+> | **MCP Tools** | 1,000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 9.52 ms | 0.047 ms | 0.242 ms |
+> | **MCP Tools** | 2,000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 15.66 ms | 0.059 ms | 0.412 ms |
+> | **Skills** | 200 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 3.25 ms | 0.015 ms | 0.053 ms |
+> | **Skills** | 500 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 7.15 ms | 0.018 ms | 0.068 ms |
+> | **Skills** | 1,000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 13.62 ms | 0.026 ms | 0.105 ms |
 
 ---
 

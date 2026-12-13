@@ -22,22 +22,66 @@ struct BenchRow {
 
 fn tool_field_specs() -> Vec<FieldSpec> {
     vec![
-        FieldSpec { name: "tool".to_string(), weight: 4.0, b: 0.5 },
-        FieldSpec { name: "server".to_string(), weight: 2.5, b: 0.3 },
-        FieldSpec { name: "description".to_string(), weight: 1.5, b: 0.75 },
-        FieldSpec { name: "params".to_string(), weight: 1.0, b: 0.5 },
+        FieldSpec {
+            name: "tool".to_string(),
+            weight: 4.0,
+            b: 0.5,
+        },
+        FieldSpec {
+            name: "server".to_string(),
+            weight: 2.5,
+            b: 0.3,
+        },
+        FieldSpec {
+            name: "description".to_string(),
+            weight: 1.5,
+            b: 0.75,
+        },
+        FieldSpec {
+            name: "params".to_string(),
+            weight: 1.0,
+            b: 0.5,
+        },
     ]
 }
 
 fn skill_field_specs() -> Vec<FieldSpec> {
     vec![
-        FieldSpec { name: "name".to_string(), weight: 4.0, b: 0.5 },
-        FieldSpec { name: "tags".to_string(), weight: 2.5, b: 0.4 },
-        FieldSpec { name: "triggers".to_string(), weight: 2.2, b: 0.4 },
-        FieldSpec { name: "description".to_string(), weight: 1.8, b: 0.75 },
-        FieldSpec { name: "headings".to_string(), weight: 1.4, b: 0.5 },
-        FieldSpec { name: "body".to_string(), weight: 0.8, b: 0.8 },
-        FieldSpec { name: "resources".to_string(), weight: 0.6, b: 0.4 },
+        FieldSpec {
+            name: "name".to_string(),
+            weight: 4.0,
+            b: 0.5,
+        },
+        FieldSpec {
+            name: "tags".to_string(),
+            weight: 2.5,
+            b: 0.4,
+        },
+        FieldSpec {
+            name: "triggers".to_string(),
+            weight: 2.2,
+            b: 0.4,
+        },
+        FieldSpec {
+            name: "description".to_string(),
+            weight: 1.8,
+            b: 0.75,
+        },
+        FieldSpec {
+            name: "headings".to_string(),
+            weight: 1.4,
+            b: 0.5,
+        },
+        FieldSpec {
+            name: "body".to_string(),
+            weight: 0.8,
+            b: 0.8,
+        },
+        FieldSpec {
+            name: "resources".to_string(),
+            weight: 0.6,
+            b: 0.4,
+        },
     ]
 }
 
@@ -71,40 +115,210 @@ fn generate_mcp_tools(target: usize) -> Vec<IndexDocument> {
     };
 
     let curated: &[(&str, &str, &str, &[&str])] = &[
-        ("github", "create_pull_request", "Create a new pull request between branches in a GitHub repository", &["owner", "repo", "title", "head", "base"]),
-        ("github", "list_pull_requests", "List open or closed pull requests for a GitHub repository", &["owner", "repo", "state"]),
-        ("github", "merge_pull_request", "Merge an approved GitHub pull request into the target branch", &["owner", "repo", "pull_number"]),
-        ("github", "create_issue", "Open a new issue with labels and assignees in a GitHub repository", &["owner", "repo", "title", "body"]),
-        ("github", "trigger_workflow", "Dispatch a GitHub Actions CI workflow run on a branch or tag", &["owner", "repo", "workflow_id", "ref"]),
-        ("github", "get_repository", "Retrieve metadata, visibility, and default branch for a GitHub repository", &["owner", "repo"]),
-        ("github", "list_workflow_runs", "List recent GitHub Actions CI pipeline workflow executions", &["owner", "repo", "status"]),
-        ("gitlab", "create_merge_request", "Create a new merge request in a GitLab project repository", &["project_id", "source_branch", "target_branch"]),
-        ("gitlab", "list_merge_requests", "List open merge requests for a GitLab project", &["project_id", "state"]),
-        ("kubernetes", "get_pod_logs", "Fetch stdout and stderr container logs from a Kubernetes pod", &["namespace", "pod_name", "container"]),
-        ("kubernetes", "list_pods", "List running and pending pods inside a Kubernetes cluster namespace", &["namespace", "label_selector"]),
-        ("kubernetes", "scale_deployment", "Scale the replica count of a Kubernetes deployment", &["namespace", "deployment_name", "replicas"]),
-        ("kubernetes", "rollback_deployment", "Rollback a failed Kubernetes deployment to a previous revision", &["namespace", "deployment_name", "revision"]),
-        ("postgres", "execute_sql_query", "Execute a read or write SQL query against a Postgres database", &["connection_id", "sql"]),
-        ("postgres", "get_slow_queries", "Analyze slow SQL queries using pg_stat_statements in Postgres", &["database", "min_duration_ms"]),
-        ("postgres", "explain_query_plan", "Run EXPLAIN ANALYZE on a Postgres SQL query to inspect execution plan", &["database", "sql"]),
-        ("postgres", "run_schema_migration", "Apply pending SQL schema migration scripts in a Postgres database", &["database", "target_version"]),
-        ("postgres", "backup_database", "Create a logical pg_dump backup snapshot of a Postgres database", &["database", "destination"]),
-        ("stripe", "create_refund", "Issue a full or partial payment refund for a Stripe charge or payment intent", &["charge_id", "amount"]),
-        ("stripe", "create_invoice", "Create a draft customer billing invoice in Stripe", &["customer_id", "currency"]),
-        ("stripe", "list_invoices", "List billing invoices and payment statuses for a Stripe customer", &["customer_id", "status"]),
-        ("aws_s3", "create_bucket", "Create a new Amazon AWS S3 object storage bucket with encryption", &["bucket_name", "region"]),
-        ("aws_lambda", "invoke_function", "Invoke a serverless AWS Lambda function with a JSON payload", &["function_name", "payload"]),
-        ("gcp_storage", "create_gcs_bucket", "Create a Google Cloud Storage bucket in a GCP project", &["project_id", "bucket_name"]),
-        ("slack", "send_message", "Post a formatted message to a Slack channel or direct conversation", &["channel_id", "text"]),
-        ("slack", "search_messages", "Search historical Slack messages by keyword, sender, or channel", &["query", "sort"]),
-        ("auth0", "create_user_token", "Issue an OAuth2 access token or login session for an Auth0 user", &["user_id", "audience"]),
-        ("auth0", "revoke_refresh_token", "Revoke an OAuth refresh token to terminate user authentication", &["token_id", "client_id"]),
-        ("cloudflare", "purge_cache", "Purge CDN edge cached URLs or tags on Cloudflare", &["zone_id", "files"]),
-        ("terraform", "apply_plan", "Apply an infrastructure-as-code Terraform execution plan", &["workspace", "plan_id"]),
-        ("notion", "search_pages", "Search workspace documentation pages and databases in Notion", &["query"]),
-        ("notion", "create_page", "Create a new documentation page inside a Notion workspace", &["parent_id", "title"]),
-        ("vercel", "set_environment_variable", "Configure an encrypted environment variable in a Vercel project", &["project_id", "key", "value"]),
-        ("sendgrid", "send_transactional_email", "Send a transactional email message via SendGrid API", &["to_email", "subject"]),
+        (
+            "github",
+            "create_pull_request",
+            "Create a new pull request between branches in a GitHub repository",
+            &["owner", "repo", "title", "head", "base"],
+        ),
+        (
+            "github",
+            "list_pull_requests",
+            "List open or closed pull requests for a GitHub repository",
+            &["owner", "repo", "state"],
+        ),
+        (
+            "github",
+            "merge_pull_request",
+            "Merge an approved GitHub pull request into the target branch",
+            &["owner", "repo", "pull_number"],
+        ),
+        (
+            "github",
+            "create_issue",
+            "Open a new issue with labels and assignees in a GitHub repository",
+            &["owner", "repo", "title", "body"],
+        ),
+        (
+            "github",
+            "trigger_workflow",
+            "Dispatch a GitHub Actions CI workflow run on a branch or tag",
+            &["owner", "repo", "workflow_id", "ref"],
+        ),
+        (
+            "github",
+            "get_repository",
+            "Retrieve metadata, visibility, and default branch for a GitHub repository",
+            &["owner", "repo"],
+        ),
+        (
+            "github",
+            "list_workflow_runs",
+            "List recent GitHub Actions CI pipeline workflow executions",
+            &["owner", "repo", "status"],
+        ),
+        (
+            "gitlab",
+            "create_merge_request",
+            "Create a new merge request in a GitLab project repository",
+            &["project_id", "source_branch", "target_branch"],
+        ),
+        (
+            "gitlab",
+            "list_merge_requests",
+            "List open merge requests for a GitLab project",
+            &["project_id", "state"],
+        ),
+        (
+            "kubernetes",
+            "get_pod_logs",
+            "Fetch stdout and stderr container logs from a Kubernetes pod",
+            &["namespace", "pod_name", "container"],
+        ),
+        (
+            "kubernetes",
+            "list_pods",
+            "List running and pending pods inside a Kubernetes cluster namespace",
+            &["namespace", "label_selector"],
+        ),
+        (
+            "kubernetes",
+            "scale_deployment",
+            "Scale the replica count of a Kubernetes deployment",
+            &["namespace", "deployment_name", "replicas"],
+        ),
+        (
+            "kubernetes",
+            "rollback_deployment",
+            "Rollback a failed Kubernetes deployment to a previous revision",
+            &["namespace", "deployment_name", "revision"],
+        ),
+        (
+            "postgres",
+            "execute_sql_query",
+            "Execute a read or write SQL query against a Postgres database",
+            &["connection_id", "sql"],
+        ),
+        (
+            "postgres",
+            "get_slow_queries",
+            "Analyze slow SQL queries using pg_stat_statements in Postgres",
+            &["database", "min_duration_ms"],
+        ),
+        (
+            "postgres",
+            "explain_query_plan",
+            "Run EXPLAIN ANALYZE on a Postgres SQL query to inspect execution plan",
+            &["database", "sql"],
+        ),
+        (
+            "postgres",
+            "run_schema_migration",
+            "Apply pending SQL schema migration scripts in a Postgres database",
+            &["database", "target_version"],
+        ),
+        (
+            "postgres",
+            "backup_database",
+            "Create a logical pg_dump backup snapshot of a Postgres database",
+            &["database", "destination"],
+        ),
+        (
+            "stripe",
+            "create_refund",
+            "Issue a full or partial payment refund for a Stripe charge or payment intent",
+            &["charge_id", "amount"],
+        ),
+        (
+            "stripe",
+            "create_invoice",
+            "Create a draft customer billing invoice in Stripe",
+            &["customer_id", "currency"],
+        ),
+        (
+            "stripe",
+            "list_invoices",
+            "List billing invoices and payment statuses for a Stripe customer",
+            &["customer_id", "status"],
+        ),
+        (
+            "aws_s3",
+            "create_bucket",
+            "Create a new Amazon AWS S3 object storage bucket with encryption",
+            &["bucket_name", "region"],
+        ),
+        (
+            "aws_lambda",
+            "invoke_function",
+            "Invoke a serverless AWS Lambda function with a JSON payload",
+            &["function_name", "payload"],
+        ),
+        (
+            "gcp_storage",
+            "create_gcs_bucket",
+            "Create a Google Cloud Storage bucket in a GCP project",
+            &["project_id", "bucket_name"],
+        ),
+        (
+            "slack",
+            "send_message",
+            "Post a formatted message to a Slack channel or direct conversation",
+            &["channel_id", "text"],
+        ),
+        (
+            "slack",
+            "search_messages",
+            "Search historical Slack messages by keyword, sender, or channel",
+            &["query", "sort"],
+        ),
+        (
+            "auth0",
+            "create_user_token",
+            "Issue an OAuth2 access token or login session for an Auth0 user",
+            &["user_id", "audience"],
+        ),
+        (
+            "auth0",
+            "revoke_refresh_token",
+            "Revoke an OAuth refresh token to terminate user authentication",
+            &["token_id", "client_id"],
+        ),
+        (
+            "cloudflare",
+            "purge_cache",
+            "Purge CDN edge cached URLs or tags on Cloudflare",
+            &["zone_id", "files"],
+        ),
+        (
+            "terraform",
+            "apply_plan",
+            "Apply an infrastructure-as-code Terraform execution plan",
+            &["workspace", "plan_id"],
+        ),
+        (
+            "notion",
+            "search_pages",
+            "Search workspace documentation pages and databases in Notion",
+            &["query"],
+        ),
+        (
+            "notion",
+            "create_page",
+            "Create a new documentation page inside a Notion workspace",
+            &["parent_id", "title"],
+        ),
+        (
+            "vercel",
+            "set_environment_variable",
+            "Configure an encrypted environment variable in a Vercel project",
+            &["project_id", "key", "value"],
+        ),
+        (
+            "sendgrid",
+            "send_transactional_email",
+            "Send a transactional email message via SendGrid API",
+            &["to_email", "subject"],
+        ),
     ];
 
     for &(s, t, d, p) in curated {
@@ -112,17 +326,71 @@ fn generate_mcp_tools(target: usize) -> Vec<IndexDocument> {
     }
 
     let servers = [
-        "github", "gitlab", "kubernetes", "aws_s3", "aws_ec2", "aws_iam", "aws_lambda",
-        "gcp_storage", "gcp_bigquery", "postgres", "redis", "stripe", "linear", "jira", "notion",
-        "slack", "datadog", "sentry", "cloudflare", "terraform", "docker", "figma", "vercel",
-        "supabase", "mongodb", "elasticsearch", "auth0", "twilio", "sendgrid", "circleci",
-        "vault", "prometheus", "grafana", "snowflake", "pagerduty", "okta", "shopify", "hubspot",
-        "airtable", "confluence", "asana", "clickhouse", "kafka", "dynamodb", "pinecone",
-        "argocd", "helm", "rabbitmq",
+        "github",
+        "gitlab",
+        "kubernetes",
+        "aws_s3",
+        "aws_ec2",
+        "aws_iam",
+        "aws_lambda",
+        "gcp_storage",
+        "gcp_bigquery",
+        "postgres",
+        "redis",
+        "stripe",
+        "linear",
+        "jira",
+        "notion",
+        "slack",
+        "datadog",
+        "sentry",
+        "cloudflare",
+        "terraform",
+        "docker",
+        "figma",
+        "vercel",
+        "supabase",
+        "mongodb",
+        "elasticsearch",
+        "auth0",
+        "twilio",
+        "sendgrid",
+        "circleci",
+        "vault",
+        "prometheus",
+        "grafana",
+        "snowflake",
+        "pagerduty",
+        "okta",
+        "shopify",
+        "hubspot",
+        "airtable",
+        "confluence",
+        "asana",
+        "clickhouse",
+        "kafka",
+        "dynamodb",
+        "pinecone",
+        "argocd",
+        "helm",
+        "rabbitmq",
     ];
     let resources = [
-        "workspace", "policy", "webhook", "snapshot", "schedule", "metric", "alert", "secret",
-        "cluster", "endpoint", "template", "report", "audit_log", "pipeline", "artifact",
+        "workspace",
+        "policy",
+        "webhook",
+        "snapshot",
+        "schedule",
+        "metric",
+        "alert",
+        "secret",
+        "cluster",
+        "endpoint",
+        "template",
+        "report",
+        "audit_log",
+        "pipeline",
+        "artifact",
     ];
     let verbs = ["list", "get", "create", "update", "delete"];
 
@@ -159,7 +427,8 @@ fn generate_skills(target: usize) -> Vec<IndexDocument> {
                           triggers: &[&str],
                           headings: &[&str],
                           body: &str,
-                          resources: &[&str]| -> bool {
+                          resources: &[&str]|
+     -> bool {
         if docs.len() >= target {
             return false;
         }
@@ -181,7 +450,16 @@ fn generate_skills(target: usize) -> Vec<IndexDocument> {
         docs.len() < target
     };
 
-    let curated: &[(&str, &str, &[&str], &[&str], &[&str], &str, &[&str])] = &[
+    type SkillSeed<'a> = (
+        &'a str,
+        &'a str,
+        &'a [&'a str],
+        &'a [&'a str],
+        &'a [&'a str],
+        &'a str,
+        &'a [&'a str],
+    );
+    let curated: &[SkillSeed<'_>] = &[
         ("kubernetes-crashloop-triage", "Diagnose CrashLoopBackOff, OOMKilled, and failing Kubernetes pods using logs and events", &["kubernetes", "k8s", "devops", "debugging"], &["debug crashloopbackoff", "k8s pod logs"], &["Inspect Pod Events", "Fetch Container Logs"], "Run kubectl describe pod and inspect container logs to identify OOM kills.", &["scripts/triage_pod.sh"]),
         ("postgres-query-optimization", "Analyze slow PostgreSQL SQL queries with EXPLAIN ANALYZE and design composite indexes", &["postgres", "postgresql", "sql", "database", "performance"], &["optimize slow sql", "pg performance"], &["Capture EXPLAIN ANALYZE", "Index Selection"], "Inspect pg_stat_statements and eliminate sequential scans.", &["scripts/top_slow_queries.sql"]),
         ("zero-downtime-schema-migration", "Execute safe expand-and-contract database schema migrations without table locks", &["database", "migration", "postgres", "sql"], &["safe schema migration", "migrate database"], &["Expand Phase", "Contract Phase"], "Set lock_timeout and create indexes CONCURRENTLY.", &["references/expand_contract.md"]),
@@ -207,18 +485,161 @@ fn generate_skills(target: usize) -> Vec<IndexDocument> {
     }
 
     let categories: &[(&str, &[&str])] = &[
-        ("devops", &["kubernetes", "docker", "terraform", "ci", "argocd", "helm", "ansible", "linux", "prometheus", "grafana"]),
-        ("security", &["auth", "oauth2", "jwt", "tls", "rbac", "secrets", "owasp", "vault", "encryption", "audit"]),
-        ("frontend", &["react", "typescript", "css", "nextjs", "accessibility", "vite", "tailwind", "wasm", "dom", "ssr"]),
-        ("backend", &["api", "rest", "graphql", "grpc", "rust", "python", "node", "rate-limit", "webhooks", "queue"]),
-        ("data", &["bigquery", "snowflake", "kafka", "dbt", "spark", "clickhouse", "etl", "airflow", "parquet", "analytics"]),
-        ("testing", &["playwright", "pytest", "cargo-test", "fuzzing", "load-test", "mocking", "coverage", "contract", "snapshot", "ci"]),
-        ("incident-response", &["oncall", "triage", "runbook", "postmortem", "sentry", "datadog", "alerts", "outage", "heap", "latency"]),
-        ("databases", &["postgres", "mysql", "redis", "mongodb", "dynamodb", "sqlite", "index", "schema", "backup", "pooling"]),
-        ("git", &["git", "github", "gitlab", "branching", "rebase", "merge", "bisect", "hooks", "monorepo", "changelog"]),
-        ("cloud", &["aws", "gcp", "s3", "ec2", "lambda", "iam", "cloudflare", "vercel", "vpc", "cdn"]),
+        (
+            "devops",
+            &[
+                "kubernetes",
+                "docker",
+                "terraform",
+                "ci",
+                "argocd",
+                "helm",
+                "ansible",
+                "linux",
+                "prometheus",
+                "grafana",
+            ],
+        ),
+        (
+            "security",
+            &[
+                "auth",
+                "oauth2",
+                "jwt",
+                "tls",
+                "rbac",
+                "secrets",
+                "owasp",
+                "vault",
+                "encryption",
+                "audit",
+            ],
+        ),
+        (
+            "frontend",
+            &[
+                "react",
+                "typescript",
+                "css",
+                "nextjs",
+                "accessibility",
+                "vite",
+                "tailwind",
+                "wasm",
+                "dom",
+                "ssr",
+            ],
+        ),
+        (
+            "backend",
+            &[
+                "api",
+                "rest",
+                "graphql",
+                "grpc",
+                "rust",
+                "python",
+                "node",
+                "rate-limit",
+                "webhooks",
+                "queue",
+            ],
+        ),
+        (
+            "data",
+            &[
+                "bigquery",
+                "snowflake",
+                "kafka",
+                "dbt",
+                "spark",
+                "clickhouse",
+                "etl",
+                "airflow",
+                "parquet",
+                "analytics",
+            ],
+        ),
+        (
+            "testing",
+            &[
+                "playwright",
+                "pytest",
+                "cargo-test",
+                "fuzzing",
+                "load-test",
+                "mocking",
+                "coverage",
+                "contract",
+                "snapshot",
+                "ci",
+            ],
+        ),
+        (
+            "incident-response",
+            &[
+                "oncall",
+                "triage",
+                "runbook",
+                "postmortem",
+                "sentry",
+                "datadog",
+                "alerts",
+                "outage",
+                "heap",
+                "latency",
+            ],
+        ),
+        (
+            "databases",
+            &[
+                "postgres", "mysql", "redis", "mongodb", "dynamodb", "sqlite", "index", "schema",
+                "backup", "pooling",
+            ],
+        ),
+        (
+            "git",
+            &[
+                "git",
+                "github",
+                "gitlab",
+                "branching",
+                "rebase",
+                "merge",
+                "bisect",
+                "hooks",
+                "monorepo",
+                "changelog",
+            ],
+        ),
+        (
+            "cloud",
+            &[
+                "aws",
+                "gcp",
+                "s3",
+                "ec2",
+                "lambda",
+                "iam",
+                "cloudflare",
+                "vercel",
+                "vpc",
+                "cdn",
+            ],
+        ),
     ];
-    let facets = ["playbook", "checklist", "troubleshooting", "patterns", "tuning", "hardening", "automation", "diagnostics", "architecture", "migration"];
+    let facets = [
+        "playbook",
+        "checklist",
+        "troubleshooting",
+        "patterns",
+        "tuning",
+        "hardening",
+        "automation",
+        "diagnostics",
+        "architecture",
+        "migration",
+    ];
 
     let mut round = 0usize;
     'outer_skills: loop {
@@ -253,75 +674,267 @@ fn generate_skills(target: usize) -> Vec<IndexDocument> {
 
 fn mcp_queries() -> Vec<LabeledQuery> {
     vec![
-        LabeledQuery { query: "github/create_pull_request", relevant_ids: &["github/create_pull_request"] },
-        LabeledQuery { query: "kubernetes/get_pod_logs", relevant_ids: &["kubernetes/get_pod_logs"] },
-        LabeledQuery { query: "create_refund", relevant_ids: &["stripe/create_refund"] },
-        LabeledQuery { query: "rollback_deploy", relevant_ids: &["kubernetes/rollback_deployment"] },
-        LabeledQuery { query: "explain_query", relevant_ids: &["postgres/explain_query_plan"] },
-        LabeledQuery { query: "createPullRequest", relevant_ids: &["github/create_pull_request"] },
-        LabeledQuery { query: "k8sPodLogs", relevant_ids: &["kubernetes/get_pod_logs"] },
-        LabeledQuery { query: "mergePullRequest", relevant_ids: &["github/merge_pull_request"] },
-        LabeledQuery { query: "scaleDeployment", relevant_ids: &["kubernetes/scale_deployment"] },
-        LabeledQuery { query: "executeSqlQuery", relevant_ids: &["postgres/execute_sql_query"] },
-        LabeledQuery { query: "how to create a pull request on github", relevant_ids: &["github/create_pull_request"] },
-        LabeledQuery { query: "rollback failed kubernetes deployment", relevant_ids: &["kubernetes/rollback_deployment"] },
-        LabeledQuery { query: "analyze slow sql queries in postgres", relevant_ids: &["postgres/get_slow_queries", "postgres/explain_query_plan"] },
-        LabeledQuery { query: "post a message to a slack channel", relevant_ids: &["slack/send_message"] },
-        LabeledQuery { query: "purge cdn cached files on cloudflare", relevant_ids: &["cloudflare/purge_cache"] },
-        LabeledQuery { query: "send transactional email via sendgrid", relevant_ids: &["sendgrid/send_transactional_email"] },
-        LabeledQuery { query: "invoke serverless lambda function", relevant_ids: &["aws_lambda/invoke_function"] },
-        LabeledQuery { query: "apply terraform infrastructure plan", relevant_ids: &["terraform/apply_plan"] },
-        LabeledQuery { query: "k8s pod logs", relevant_ids: &["kubernetes/get_pod_logs"] },
-        LabeledQuery { query: "github create pr", relevant_ids: &["github/create_pull_request"] },
-        LabeledQuery { query: "pg backup db", relevant_ids: &["postgres/backup_database"] },
-        LabeledQuery { query: "github repo metadata", relevant_ids: &["github/get_repository"] },
-        LabeledQuery { query: "auth0 oauth token", relevant_ids: &["auth0/create_user_token", "auth0/revoke_refresh_token"] },
-        LabeledQuery { query: "github ci workflow runs", relevant_ids: &["github/list_workflow_runs", "github/trigger_workflow"] },
-        LabeledQuery { query: "slack msg search", relevant_ids: &["slack/search_messages"] },
-        LabeledQuery { query: "notion docs page", relevant_ids: &["notion/search_pages", "notion/create_page"] },
-        LabeledQuery { query: "stripe billing invoice", relevant_ids: &["stripe/create_invoice", "stripe/list_invoices"] },
-        LabeledQuery { query: "vercel env var", relevant_ids: &["vercel/set_environment_variable"] },
-        LabeledQuery { query: "kubernets pod logs", relevant_ids: &["kubernetes/get_pod_logs"] },
-        LabeledQuery { query: "postgrs slow queries", relevant_ids: &["postgres/get_slow_queries"] },
-        LabeledQuery { query: "githb create pull request", relevant_ids: &["github/create_pull_request"] },
-        LabeledQuery { query: "strpe refund", relevant_ids: &["stripe/create_refund"] },
-        LabeledQuery { query: "postgres schema migratoin", relevant_ids: &["postgres/run_schema_migration"] },
-        LabeledQuery { query: "gitlab merge request", relevant_ids: &["gitlab/create_merge_request", "gitlab/list_merge_requests"] },
-        LabeledQuery { query: "aws s3 create bucket", relevant_ids: &["aws_s3/create_bucket"] },
-        LabeledQuery { query: "gcp cloud storage create bucket", relevant_ids: &["gcp_storage/create_gcs_bucket"] },
+        LabeledQuery {
+            query: "github/create_pull_request",
+            relevant_ids: &["github/create_pull_request"],
+        },
+        LabeledQuery {
+            query: "kubernetes/get_pod_logs",
+            relevant_ids: &["kubernetes/get_pod_logs"],
+        },
+        LabeledQuery {
+            query: "create_refund",
+            relevant_ids: &["stripe/create_refund"],
+        },
+        LabeledQuery {
+            query: "rollback_deploy",
+            relevant_ids: &["kubernetes/rollback_deployment"],
+        },
+        LabeledQuery {
+            query: "explain_query",
+            relevant_ids: &["postgres/explain_query_plan"],
+        },
+        LabeledQuery {
+            query: "createPullRequest",
+            relevant_ids: &["github/create_pull_request"],
+        },
+        LabeledQuery {
+            query: "k8sPodLogs",
+            relevant_ids: &["kubernetes/get_pod_logs"],
+        },
+        LabeledQuery {
+            query: "mergePullRequest",
+            relevant_ids: &["github/merge_pull_request"],
+        },
+        LabeledQuery {
+            query: "scaleDeployment",
+            relevant_ids: &["kubernetes/scale_deployment"],
+        },
+        LabeledQuery {
+            query: "executeSqlQuery",
+            relevant_ids: &["postgres/execute_sql_query"],
+        },
+        LabeledQuery {
+            query: "how to create a pull request on github",
+            relevant_ids: &["github/create_pull_request"],
+        },
+        LabeledQuery {
+            query: "rollback failed kubernetes deployment",
+            relevant_ids: &["kubernetes/rollback_deployment"],
+        },
+        LabeledQuery {
+            query: "analyze slow sql queries in postgres",
+            relevant_ids: &["postgres/get_slow_queries", "postgres/explain_query_plan"],
+        },
+        LabeledQuery {
+            query: "post a message to a slack channel",
+            relevant_ids: &["slack/send_message"],
+        },
+        LabeledQuery {
+            query: "purge cdn cached files on cloudflare",
+            relevant_ids: &["cloudflare/purge_cache"],
+        },
+        LabeledQuery {
+            query: "send transactional email via sendgrid",
+            relevant_ids: &["sendgrid/send_transactional_email"],
+        },
+        LabeledQuery {
+            query: "invoke serverless lambda function",
+            relevant_ids: &["aws_lambda/invoke_function"],
+        },
+        LabeledQuery {
+            query: "apply terraform infrastructure plan",
+            relevant_ids: &["terraform/apply_plan"],
+        },
+        LabeledQuery {
+            query: "k8s pod logs",
+            relevant_ids: &["kubernetes/get_pod_logs"],
+        },
+        LabeledQuery {
+            query: "github create pr",
+            relevant_ids: &["github/create_pull_request"],
+        },
+        LabeledQuery {
+            query: "pg backup db",
+            relevant_ids: &["postgres/backup_database"],
+        },
+        LabeledQuery {
+            query: "github repo metadata",
+            relevant_ids: &["github/get_repository"],
+        },
+        LabeledQuery {
+            query: "auth0 oauth token",
+            relevant_ids: &["auth0/create_user_token", "auth0/revoke_refresh_token"],
+        },
+        LabeledQuery {
+            query: "github ci workflow runs",
+            relevant_ids: &["github/list_workflow_runs", "github/trigger_workflow"],
+        },
+        LabeledQuery {
+            query: "slack msg search",
+            relevant_ids: &["slack/search_messages"],
+        },
+        LabeledQuery {
+            query: "notion docs page",
+            relevant_ids: &["notion/search_pages", "notion/create_page"],
+        },
+        LabeledQuery {
+            query: "stripe billing invoice",
+            relevant_ids: &["stripe/create_invoice", "stripe/list_invoices"],
+        },
+        LabeledQuery {
+            query: "vercel env var",
+            relevant_ids: &["vercel/set_environment_variable"],
+        },
+        LabeledQuery {
+            query: "kubernets pod logs",
+            relevant_ids: &["kubernetes/get_pod_logs"],
+        },
+        LabeledQuery {
+            query: "postgrs slow queries",
+            relevant_ids: &["postgres/get_slow_queries"],
+        },
+        LabeledQuery {
+            query: "githb create pull request",
+            relevant_ids: &["github/create_pull_request"],
+        },
+        LabeledQuery {
+            query: "strpe refund",
+            relevant_ids: &["stripe/create_refund"],
+        },
+        LabeledQuery {
+            query: "postgres schema migratoin",
+            relevant_ids: &["postgres/run_schema_migration"],
+        },
+        LabeledQuery {
+            query: "gitlab merge request",
+            relevant_ids: &["gitlab/create_merge_request", "gitlab/list_merge_requests"],
+        },
+        LabeledQuery {
+            query: "aws s3 create bucket",
+            relevant_ids: &["aws_s3/create_bucket"],
+        },
+        LabeledQuery {
+            query: "gcp cloud storage create bucket",
+            relevant_ids: &["gcp_storage/create_gcs_bucket"],
+        },
     ]
 }
 
 fn skill_queries() -> Vec<LabeledQuery> {
     vec![
-        LabeledQuery { query: "kubernetes-crashloop-triage", relevant_ids: &["kubernetes-crashloop-triage"] },
-        LabeledQuery { query: "postgres-query-optimization", relevant_ids: &["postgres-query-optimization"] },
-        LabeledQuery { query: "zero-downtime-schema", relevant_ids: &["zero-downtime-schema-migration"] },
-        LabeledQuery { query: "terraform-state", relevant_ids: &["terraform-state-recovery"] },
-        LabeledQuery { query: "oauth2PkceImplementation", relevant_ids: &["oauth2-pkce-implementation"] },
-        LabeledQuery { query: "dockerMultiStageBuild", relevant_ids: &["docker-multi-stage-build"] },
-        LabeledQuery { query: "redisCachingPatterns", relevant_ids: &["redis-caching-patterns"] },
-        LabeledQuery { query: "how to debug kubernetes pod crashloopbackoff", relevant_ids: &["kubernetes-crashloop-triage"] },
-        LabeledQuery { query: "how to run zero downtime database schema migration", relevant_ids: &["zero-downtime-schema-migration"] },
-        LabeledQuery { query: "optimize slow sql queries in postgres", relevant_ids: &["postgres-query-optimization"] },
-        LabeledQuery { query: "harden aws s3 bucket encryption and block public access", relevant_ids: &["aws-s3-bucket-security"] },
-        LabeledQuery { query: "verify stripe webhook signatures idempotently", relevant_ids: &["stripe-webhook-idempotency"] },
-        LabeledQuery { query: "fix flaky playwright end to end browser tests", relevant_ids: &["playwright-e2e-stabilization"] },
-        LabeledQuery { query: "coordinate production outage incident response", relevant_ids: &["production-outage-runbook"] },
-        LabeledQuery { query: "package kubernetes manifests into helm chart", relevant_ids: &["helm-chart-authoring"] },
-        LabeledQuery { query: "k8s crashloop debugging", relevant_ids: &["kubernetes-crashloop-triage"] },
-        LabeledQuery { query: "review pr checklist", relevant_ids: &["pull-request-review-checklist"] },
-        LabeledQuery { query: "pg query tuning", relevant_ids: &["postgres-query-optimization"] },
-        LabeledQuery { query: "github ci pipeline caching", relevant_ids: &["github-actions-ci-pipeline"] },
-        LabeledQuery { query: "ts strict mode migration", relevant_ids: &["typescript-strict-migration"] },
-        LabeledQuery { query: "py asyncio concurrency", relevant_ids: &["python-async-concurrency"] },
-        LabeledQuery { query: "react perf profiling", relevant_ids: &["react-performance-profiling"] },
-        LabeledQuery { query: "oauth auth pkce login", relevant_ids: &["oauth2-pkce-implementation"] },
-        LabeledQuery { query: "kubernets crashloop triage", relevant_ids: &["kubernetes-crashloop-triage"] },
-        LabeledQuery { query: "postgrs query optimization", relevant_ids: &["postgres-query-optimization"] },
-        LabeledQuery { query: "zero downtime schema migratoin", relevant_ids: &["zero-downtime-schema-migration"] },
-        LabeledQuery { query: "strpe webhook idempotency", relevant_ids: &["stripe-webhook-idempotency"] },
-        LabeledQuery { query: "git interactive rbase", relevant_ids: &["git-interactive-rebase"] },
+        LabeledQuery {
+            query: "kubernetes-crashloop-triage",
+            relevant_ids: &["kubernetes-crashloop-triage"],
+        },
+        LabeledQuery {
+            query: "postgres-query-optimization",
+            relevant_ids: &["postgres-query-optimization"],
+        },
+        LabeledQuery {
+            query: "zero-downtime-schema",
+            relevant_ids: &["zero-downtime-schema-migration"],
+        },
+        LabeledQuery {
+            query: "terraform-state",
+            relevant_ids: &["terraform-state-recovery"],
+        },
+        LabeledQuery {
+            query: "oauth2PkceImplementation",
+            relevant_ids: &["oauth2-pkce-implementation"],
+        },
+        LabeledQuery {
+            query: "dockerMultiStageBuild",
+            relevant_ids: &["docker-multi-stage-build"],
+        },
+        LabeledQuery {
+            query: "redisCachingPatterns",
+            relevant_ids: &["redis-caching-patterns"],
+        },
+        LabeledQuery {
+            query: "how to debug kubernetes pod crashloopbackoff",
+            relevant_ids: &["kubernetes-crashloop-triage"],
+        },
+        LabeledQuery {
+            query: "how to run zero downtime database schema migration",
+            relevant_ids: &["zero-downtime-schema-migration"],
+        },
+        LabeledQuery {
+            query: "optimize slow sql queries in postgres",
+            relevant_ids: &["postgres-query-optimization"],
+        },
+        LabeledQuery {
+            query: "harden aws s3 bucket encryption and block public access",
+            relevant_ids: &["aws-s3-bucket-security"],
+        },
+        LabeledQuery {
+            query: "verify stripe webhook signatures idempotently",
+            relevant_ids: &["stripe-webhook-idempotency"],
+        },
+        LabeledQuery {
+            query: "fix flaky playwright end to end browser tests",
+            relevant_ids: &["playwright-e2e-stabilization"],
+        },
+        LabeledQuery {
+            query: "coordinate production outage incident response",
+            relevant_ids: &["production-outage-runbook"],
+        },
+        LabeledQuery {
+            query: "package kubernetes manifests into helm chart",
+            relevant_ids: &["helm-chart-authoring"],
+        },
+        LabeledQuery {
+            query: "k8s crashloop debugging",
+            relevant_ids: &["kubernetes-crashloop-triage"],
+        },
+        LabeledQuery {
+            query: "review pr checklist",
+            relevant_ids: &["pull-request-review-checklist"],
+        },
+        LabeledQuery {
+            query: "pg query tuning",
+            relevant_ids: &["postgres-query-optimization"],
+        },
+        LabeledQuery {
+            query: "github ci pipeline caching",
+            relevant_ids: &["github-actions-ci-pipeline"],
+        },
+        LabeledQuery {
+            query: "ts strict mode migration",
+            relevant_ids: &["typescript-strict-migration"],
+        },
+        LabeledQuery {
+            query: "py asyncio concurrency",
+            relevant_ids: &["python-async-concurrency"],
+        },
+        LabeledQuery {
+            query: "react perf profiling",
+            relevant_ids: &["react-performance-profiling"],
+        },
+        LabeledQuery {
+            query: "oauth auth pkce login",
+            relevant_ids: &["oauth2-pkce-implementation"],
+        },
+        LabeledQuery {
+            query: "kubernets crashloop triage",
+            relevant_ids: &["kubernetes-crashloop-triage"],
+        },
+        LabeledQuery {
+            query: "postgrs query optimization",
+            relevant_ids: &["postgres-query-optimization"],
+        },
+        LabeledQuery {
+            query: "zero downtime schema migratoin",
+            relevant_ids: &["zero-downtime-schema-migration"],
+        },
+        LabeledQuery {
+            query: "strpe webhook idempotency",
+            relevant_ids: &["stripe-webhook-idempotency"],
+        },
+        LabeledQuery {
+            query: "git interactive rbase",
+            relevant_ids: &["git-interactive-rebase"],
+        },
     ]
 }
 
@@ -347,7 +960,10 @@ fn run_bench(specs: Vec<FieldSpec>, docs: &[IndexDocument], queries: &[LabeledQu
         latencies_ms.push(q0.elapsed().as_secs_f64() * 1000.0);
 
         let rel_set: HashSet<&str> = lq.relevant_ids.iter().copied().collect();
-        if hits.first().is_some_and(|h| rel_set.contains(h.id.as_str())) {
+        if hits
+            .first()
+            .is_some_and(|h| rel_set.contains(h.id.as_str()))
+        {
             r1 += 1.0;
         }
         if hits.iter().take(3).any(|h| rel_set.contains(h.id.as_str())) {

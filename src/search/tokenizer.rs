@@ -44,12 +44,14 @@ fn emit_identifier_chunk(chunk: &str, out: &mut Vec<String>) {
 
         let split_lower_or_digit_to_upper =
             (prev.is_lowercase() || prev.is_ascii_digit()) && curr.is_uppercase();
-        let split_acronym_end = prev.is_uppercase()
-            && curr.is_uppercase()
-            && next.is_some_and(|n| n.is_lowercase());
+        let split_acronym_end =
+            prev.is_uppercase() && curr.is_uppercase() && next.is_some_and(|n| n.is_lowercase());
 
         if split_lower_or_digit_to_upper || split_acronym_end {
-            let part: String = chars[start..i].iter().flat_map(|c| c.to_lowercase()).collect();
+            let part: String = chars[start..i]
+                .iter()
+                .flat_map(|c| c.to_lowercase())
+                .collect();
             if !part.is_empty() {
                 sub_tokens.push(part);
             }
@@ -57,7 +59,10 @@ fn emit_identifier_chunk(chunk: &str, out: &mut Vec<String>) {
         }
     }
 
-    let tail: String = chars[start..].iter().flat_map(|c| c.to_lowercase()).collect();
+    let tail: String = chars[start..]
+        .iter()
+        .flat_map(|c| c.to_lowercase())
+        .collect();
     if !tail.is_empty() {
         sub_tokens.push(tail);
     }
@@ -178,7 +183,8 @@ fn is_protected_token(w: &str) -> bool {
 }
 
 fn has_vowel(s: &str) -> bool {
-    s.bytes().any(|b| matches!(b, b'a' | b'e' | b'i' | b'o' | b'u' | b'y'))
+    s.bytes()
+        .any(|b| matches!(b, b'a' | b'e' | b'i' | b'o' | b'u' | b'y'))
 }
 
 fn strip_plural(w: &str) -> String {
@@ -223,13 +229,11 @@ fn strip_plural(w: &str) -> String {
 fn strip_derivational_and_verb(w: &str) -> String {
     let mut s = w.to_string();
 
-    if s.len() >= 8 && s.ends_with("mentation") {
-        let stem = &s[..s.len() - 5];
-        if stem.len() >= 4 && has_vowel(stem) {
-            s = stem.to_string();
-        }
-    } else if s.len() >= 8
-        && (s.ends_with("ization") || s.ends_with("isation") || s.ends_with("uration"))
+    if s.len() >= 8
+        && (s.ends_with("mentation")
+            || s.ends_with("ization")
+            || s.ends_with("isation")
+            || s.ends_with("uration"))
     {
         let stem = &s[..s.len() - 5];
         if stem.len() >= 4 && has_vowel(stem) {
@@ -237,8 +241,7 @@ fn strip_derivational_and_verb(w: &str) -> String {
         }
     } else if s.len() >= 7 && s.ends_with("ation") {
         let before_ation = &s[..s.len() - 5];
-        if before_ation.ends_with("ic") || before_ation.ends_with("r") || before_ation.len() <= 5
-        {
+        if before_ation.ends_with("ic") || before_ation.ends_with("r") || before_ation.len() <= 5 {
             // Keep -at (e.g., migration -> migrat, creation -> creat, authentication -> authenticat)
             let with_at = &s[..s.len() - 3];
             if has_vowel(with_at) {
@@ -247,13 +250,12 @@ fn strip_derivational_and_verb(w: &str) -> String {
         } else {
             s = before_ation.to_string();
         }
-    } else if s.len() >= 7 && (s.ends_with("etion") || s.ends_with("ution")) {
-        let stem = &s[..s.len() - 3];
-        if stem.len() >= 4 && has_vowel(stem) {
-            s = stem.to_string();
-        }
     } else if s.len() >= 7
-        && (s.ends_with("ction") || s.ends_with("ption") || s.ends_with("ntion"))
+        && (s.ends_with("etion")
+            || s.ends_with("ution")
+            || s.ends_with("ction")
+            || s.ends_with("ption")
+            || s.ends_with("ntion"))
     {
         let stem = &s[..s.len() - 3];
         if stem.len() >= 4 && has_vowel(stem) {
@@ -355,10 +357,7 @@ fn dedup_double_consonant(stem: &str) -> String {
     let len = bytes.len();
     if len >= 2 && bytes[len - 1] == bytes[len - 2] {
         let ch = bytes[len - 1];
-        if matches!(
-            ch,
-            b'b' | b'd' | b'g' | b'm' | b'n' | b'p' | b'r' | b't'
-        ) {
+        if matches!(ch, b'b' | b'd' | b'g' | b'm' | b'n' | b'p' | b'r' | b't') {
             return stem[..len - 1].to_string();
         }
     }
@@ -560,12 +559,14 @@ fn emit_base_stemmed_chunk(chunk: &str, out: &mut Vec<String>) {
 
         let split_lower_or_digit_to_upper =
             (prev.is_lowercase() || prev.is_ascii_digit()) && curr.is_uppercase();
-        let split_acronym_end = prev.is_uppercase()
-            && curr.is_uppercase()
-            && next.is_some_and(|n| n.is_lowercase());
+        let split_acronym_end =
+            prev.is_uppercase() && curr.is_uppercase() && next.is_some_and(|n| n.is_lowercase());
 
         if split_lower_or_digit_to_upper || split_acronym_end {
-            let part: String = chars[start..i].iter().flat_map(|c| c.to_lowercase()).collect();
+            let part: String = chars[start..i]
+                .iter()
+                .flat_map(|c| c.to_lowercase())
+                .collect();
             if !part.is_empty() {
                 out.push(stem(&part));
             }
@@ -573,7 +574,10 @@ fn emit_base_stemmed_chunk(chunk: &str, out: &mut Vec<String>) {
         }
     }
 
-    let tail: String = chars[start..].iter().flat_map(|c| c.to_lowercase()).collect();
+    let tail: String = chars[start..]
+        .iter()
+        .flat_map(|c| c.to_lowercase())
+        .collect();
     if !tail.is_empty() {
         out.push(stem(&tail));
     }
@@ -617,18 +621,41 @@ mod tests {
             tokenize("k8sPodLogs"),
             vec!["k8s", "pod", "logs", "k8spodlogs"]
         );
-        assert_eq!(
-            tokenize("XMLParser"),
-            vec!["xml", "parser", "xmlparser"]
-        );
+        assert_eq!(tokenize("XMLParser"), vec!["xml", "parser", "xmlparser"]);
     }
 
     #[test]
     fn test_stem_protects_technical_and_stems_morphology() {
         for protected in [
-            "k8s", "sql", "aws", "mcp", "cli", "pg", "pr", "ci", "db", "ui", "io", "s3", "ec2",
-            "dns", "tls", "ssh", "api", "sdk", "jwt", "url", "uri", "env", "doc", "log", "dev",
-            "ops", "kubernetes", "postgres", "redis",
+            "k8s",
+            "sql",
+            "aws",
+            "mcp",
+            "cli",
+            "pg",
+            "pr",
+            "ci",
+            "db",
+            "ui",
+            "io",
+            "s3",
+            "ec2",
+            "dns",
+            "tls",
+            "ssh",
+            "api",
+            "sdk",
+            "jwt",
+            "url",
+            "uri",
+            "env",
+            "doc",
+            "log",
+            "dev",
+            "ops",
+            "kubernetes",
+            "postgres",
+            "redis",
         ] {
             assert_eq!(stem(protected), protected);
         }

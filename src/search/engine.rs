@@ -143,10 +143,7 @@ impl BM25FInvertedIndex {
 
             // Index the separator-stripped primary leaf on field 0 if it differs from single tokens,
             // allowing compound queries like `createPullRequest` to hit `create_pull_request` in O(1).
-            if num_fields > 0
-                && primary_leaf_normalized.len() >= 4
-                && primary_tokens.len() > 1
-            {
+            if num_fields > 0 && primary_leaf_normalized.len() >= 4 && primary_tokens.len() > 1 {
                 let entries = term_acc.entry(primary_leaf_normalized.clone()).or_default();
                 let already_present = entries
                     .last()
@@ -185,7 +182,8 @@ impl BM25FInvertedIndex {
             for (doc_idx, field_idx, tf) in occurrences {
                 if let Some(last) = doc_postings.last_mut() {
                     if last.doc_idx == doc_idx {
-                        if let Some(ftf) = last.field_tfs.iter_mut().find(|x| x.field_idx == field_idx)
+                        if let Some(ftf) =
+                            last.field_tfs.iter_mut().find(|x| x.field_idx == field_idx)
                         {
                             ftf.tf += tf;
                         } else {
@@ -201,7 +199,7 @@ impl BM25FInvertedIndex {
             }
 
             let term_len = term.len();
-            if term_len >= 4 && term_len <= 48 && term.is_ascii() {
+            if (4..=48).contains(&term_len) && term.is_ascii() {
                 let entry_idx = {
                     let bucket = vocab_by_len.entry(term_len).or_default();
                     let idx = bucket.len();
@@ -679,8 +677,10 @@ impl BM25FInvertedIndex {
                         seen_packed.push(packed);
 
                         let entry_idx = (packed & ((1 << 20) - 1)) as usize;
-                        if let Some(entry) =
-                            self.vocab_by_len.get(&cand_len).and_then(|v| v.get(entry_idx))
+                        if let Some(entry) = self
+                            .vocab_by_len
+                            .get(&cand_len)
+                            .and_then(|v| v.get(entry_idx))
                         {
                             self.eval_fuzzy_entry(
                                 q_bytes,
@@ -741,7 +741,8 @@ impl BM25FInvertedIndex {
         }
 
         let effective_max = max_dist.min(*best_dist);
-        if let Some(dist) = damerau_levenshtein_bounded(q_bytes, entry.term.as_bytes(), effective_max)
+        if let Some(dist) =
+            damerau_levenshtein_bounded(q_bytes, entry.term.as_bytes(), effective_max)
         {
             if dist > 0 && dist <= *best_dist {
                 if dist < *best_dist {
@@ -829,8 +830,8 @@ fn damerau_levenshtein_bounded(a: &[u8], b: &[u8], max_dist: usize) -> Option<us
     for i in 0..=n {
         dp[i * width] = i;
     }
-    for j in 0..=m {
-        dp[j] = j;
+    for (j, slot) in dp.iter_mut().enumerate().take(m + 1) {
+        *slot = j;
     }
 
     for i in 1..=n {
