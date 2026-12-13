@@ -81,24 +81,25 @@
 
   const heroCmd = document.getElementById('heroInstallCmd');
   const autolearnToggle = document.getElementById('autolearnToggle');
-  const autolearnEnableBtn = document.getElementById('autolearnEnableBtn');
   const copyStatus = document.getElementById('copyStatus');
-  const video = document.getElementById('launchVideo');
-  const chapterBtns = Array.from(document.querySelectorAll('.chapter-btn'));
   const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
   const termPanel = document.getElementById('panel-terminal');
   const termCommands = document.getElementById('termCommands');
   const termOutput = document.getElementById('termOutput');
   const copyTerminalBtn = document.getElementById('copyTerminalBtn');
 
+  let activeCommands = PANELS.discovery.commands;
+
+  function formatPromptCommands(commands) {
+    return commands
+      .split('\n')
+      .map((line) => (line.startsWith('  ') ? line : `$ ${line}`))
+      .join('\n');
+  }
+
   function syncAutolearnState(checked) {
     if (heroCmd) {
       heroCmd.textContent = checked ? AUTOLEARN_INSTALL : BASE_INSTALL;
-    }
-    if (autolearnEnableBtn) {
-      autolearnEnableBtn.textContent = checked ? 'Enabled in install command' : 'Enable --with-autolearn';
-      autolearnEnableBtn.classList.toggle('is-copied', checked);
-      autolearnEnableBtn.setAttribute('aria-pressed', String(checked));
     }
   }
 
@@ -130,14 +131,8 @@
   }
 
   if (autolearnToggle) {
+    syncAutolearnState(autolearnToggle.checked);
     autolearnToggle.addEventListener('change', () => {
-      syncAutolearnState(autolearnToggle.checked);
-    });
-  }
-
-  if (autolearnEnableBtn && autolearnToggle) {
-    autolearnEnableBtn.addEventListener('click', () => {
-      autolearnToggle.checked = !autolearnToggle.checked;
       syncAutolearnState(autolearnToggle.checked);
       if (copyStatus) {
         copyStatus.textContent = autolearnToggle.checked
@@ -157,49 +152,9 @@
     });
   });
 
-  if (copyTerminalBtn && termCommands) {
+  if (copyTerminalBtn) {
     copyTerminalBtn.addEventListener('click', () => {
-      copyText(termCommands.textContent.trim(), copyTerminalBtn);
-    });
-  }
-
-  function setActiveChapter(activeBtn) {
-    chapterBtns.forEach((btn) => {
-      const on = btn === activeBtn;
-      btn.classList.toggle('is-active', on);
-      btn.setAttribute('aria-pressed', String(on));
-    });
-  }
-
-  chapterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const t = Number(btn.dataset.time || 0);
-      setActiveChapter(btn);
-      if (!video) return;
-      const seekAndPlay = () => {
-        try {
-          video.currentTime = t;
-        } catch {}
-        const p = video.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      };
-      if (video.readyState >= 1) {
-        seekAndPlay();
-      } else {
-        video.addEventListener('loadedmetadata', seekAndPlay, { once: true });
-        video.load();
-      }
-    });
-  });
-
-  if (video && chapterBtns.length) {
-    video.addEventListener('timeupdate', () => {
-      const now = video.currentTime;
-      let match = chapterBtns[0];
-      for (const btn of chapterBtns) {
-        if (now + 0.15 >= Number(btn.dataset.time || 0)) match = btn;
-      }
-      setActiveChapter(match);
+      copyText(activeCommands, copyTerminalBtn);
     });
   }
 
@@ -207,13 +162,14 @@
     btn.addEventListener('click', () => {
       const data = PANELS[btn.dataset.panel];
       if (!data) return;
+      activeCommands = data.commands;
       tabBtns.forEach((tab) => {
         const on = tab === btn;
         tab.classList.toggle('is-active', on);
         tab.setAttribute('aria-selected', String(on));
       });
       if (termPanel) termPanel.setAttribute('aria-labelledby', data.tabId);
-      if (termCommands) termCommands.textContent = data.commands;
+      if (termCommands) termCommands.textContent = formatPromptCommands(data.commands);
       if (termOutput) termOutput.textContent = data.output;
     });
   });
