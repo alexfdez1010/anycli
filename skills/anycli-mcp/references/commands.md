@@ -1,0 +1,138 @@
+# anycli MCP Command Reference
+
+Complete flag and subcommand reference for `anycli` MCP management, progressive tool discovery, authentication, and vault backups.
+
+## Global Options
+
+- `--json` — Pretty-printed JSON envelope (default).
+- `--compact` — Single-line JSON envelope (recommended for agent calls).
+- `--text` — Human-readable plain text output.
+- Environment variable `ANYCLI_HOME` — Overrides the default `~/.anycli` home directory.
+
+---
+
+## Tool Discovery & Execution
+
+### `anycli find <query>`
+
+Searches the cached tool catalog across all enabled MCP servers using weighted BM25 keyword matching.
+
+- `--server <name>` — Filter results to a single server.
+- `--limit <n>` — Maximum number of results to return.
+
+### `anycli tools list [server]`
+
+Lists cached tools for all servers or a specific `<server>`.
+
+### `anycli tools schema <server/tool>`
+
+Returns the complete `inputSchema` and metadata for `<server/tool>` from cache (or refreshes if requested).
+
+### `anycli call <server/tool>`
+
+Invokes an MCP tool through its configured transport (`stdio`, `http`, or `sse`).
+
+- `--args <json>` — JSON object string containing tool arguments.
+- `--args-file <path>` — Path to a JSON file containing tool arguments.
+- `--timeout <ms>` — Per-call timeout override in milliseconds.
+
+### `anycli sync [server]`
+
+Connects to enabled MCP servers (or `[server]`), fetches `tools`, `resources`, and `prompts`, and updates `~/.anycli/cache/tools.json`.
+
+---
+
+## MCP Server Management
+
+### `anycli mcp list`
+
+Lists all configured servers with secrets redacted (`envKeys`, `headerKeys`, `hasToken`, `hasClientId`, `hasClientSecret`).
+
+### `anycli mcp add <name>`
+
+Registers an MCP server in the encrypted vault (`vault/servers.enc`).
+
+Common options:
+- `--transport <stdio|http|sse>` — Server transport type.
+- `--description <text>` — Short description indexed for discovery.
+- `--tags <csv>` — Comma-separated tags.
+- `--timeout <ms>` — Default request timeout.
+
+Stdio options:
+- `--command <cmd>` — Executable to spawn.
+- `--args <csv|repeated>` — Command arguments.
+- `--cwd <dir>` — Working directory.
+- `--env <KEY=VALUE>` — Environment variable (stored encrypted; repeatable).
+
+Remote (`http` / `sse`) options:
+- `--url <url>` — Remote MCP endpoint URL.
+- `--header <KEY:VALUE>` — Static HTTP header (stored encrypted; repeatable).
+- `--header-env <HEADER=ENV_VAR>` — Resolve header value from host environment variable at runtime.
+- `--auth <none|bearer|oauth>` — Authentication strategy.
+- `--token <secret>` — Static bearer token (for `--auth bearer`).
+- `--token-env <ENV_VAR>` — Environment variable holding bearer token.
+- `--client-id <id>` — Optional pre-registered OAuth client ID.
+- `--client-secret <secret>` — Optional OAuth client secret.
+- `--scopes <csv>` — Comma-separated OAuth scopes.
+- `--callback-port <port>` — Preferred localhost OAuth callback port.
+
+### `anycli mcp enable <name>` / `anycli mcp disable <name>`
+
+Toggles whether a server is included in `sync`, `find`, and `call`.
+
+### `anycli mcp remove <name>`
+
+Deletes the server definition and any stored OAuth credentials for `<name>`.
+
+### `anycli mcp import-from <source>`
+
+Imports existing MCP server definitions from agent configs (such as `claude`, `codex`, `cursor`, `gemini`, or a file path) into the `anycli` encrypted vault.
+
+---
+
+## OAuth 2.1 & Credential Management
+
+### `anycli mcp login <server>`
+
+Runs an interactive browser-based OAuth 2.1 Authorization Code + PKCE (`S256`) loopback flow and stores tokens encrypted in `vault/credentials.enc`. Supports Dynamic Client Registration (RFC 7591) when no static `--client-id` is configured.
+
+### `anycli mcp logout <server>`
+
+Revokes/deletes local OAuth tokens for `<server>` from the vault.
+
+### `anycli mcp auth-status [server]`
+
+Reports current authentication state for one or all servers:
+- `authenticated` — Valid OAuth token present.
+- `expired_refreshable` — Access token expired; refresh token available.
+- `expired` — Access token expired and cannot refresh automatically.
+- `unauthenticated` — OAuth configured, no token stored yet.
+- `bearer` / `env_bearer` — Static or env-backed bearer auth configured.
+- `none` — No auth required.
+
+---
+
+## Vault, Diagnostics & Portable Backups
+
+### `anycli init`
+
+Initializes `~/.anycli`, generates `master.key` (`0600`) if missing, creates default `config.json`, and prepares empty encrypted vault files.
+
+### `anycli doctor`
+
+Checks Node runtime, `master.key` permissions, vault decryption, cache status, and global skill symlinks/copies.
+
+### `anycli export --out <file.anycli.enc>`
+
+Exports servers, skills, and (optionally with `--include-credentials`) OAuth tokens into a password-encrypted `.anycli.enc` bundle (`scrypt` + `AES-256-GCM`).
+
+- `--only <all|mcps|skills>` — Limit exported scope.
+- `--include-credentials` — Include stored OAuth credentials in the encrypted bundle.
+
+### `anycli import <file.anycli.enc>`
+
+Decrypts and restores a portable bundle.
+
+- `--only <all|mcps|skills>` — Limit imported scope.
+- `--strategy <merge|overwrite|skip>` — Conflict resolution policy.
+- `--dry-run` — Preview changes without modifying the vault or disk.

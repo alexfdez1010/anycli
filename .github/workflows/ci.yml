@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
+
+      - name: Validate installer & uninstaller syntax
+        run: bash -n install.sh && bash -n uninstall.sh
+
+      - name: Isolated installer smoke test
+        run: |
+          TMP_HOME=$(mktemp -d)
+          trap 'rm -rf "$TMP_HOME"' EXIT
+
+          HOME="$TMP_HOME" ./install.sh --dev
+          "$TMP_HOME/.local/bin/anycli" doctor --compact
+          "$TMP_HOME/.local/bin/anycli" skills list --compact
+          "$TMP_HOME/.local/bin/anycli" skills validate skills/anycli-mcp --compact
+          "$TMP_HOME/.local/bin/anycli" skills validate skills/anycli-skills --compact
+
+          HOME="$TMP_HOME" ./uninstall.sh --purge
+          test ! -e "$TMP_HOME/.local/bin/anycli"
+          test ! -e "$TMP_HOME/.anycli"
