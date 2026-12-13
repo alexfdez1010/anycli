@@ -467,31 +467,6 @@ pre {
   margin-top: 2.5rem;
 }
 
-.video-meta {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 0.65rem;
-}
-
-.sound-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-card);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--muted);
-  line-height: 1;
-}
-
-.sound-pill svg {
-  color: var(--accent-hi);
-}
-
 .video-frame {
   border-radius: var(--radius-lg);
   overflow: hidden;
