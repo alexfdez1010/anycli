@@ -4,12 +4,25 @@
 
 **Agent-first native Rust MCP hub, OAuth 2.1 credential vault, and global Agent Skills search CLI.**
 
+[![Website](https://img.shields.io/badge/Website-Live%20Demo-E86F3A?logo=githubpages&logoColor=white)](https://alexfdez1010.github.io/anycli/)
 [![CI](https://img.shields.io/github/actions/workflow/status/alexfdez1010/anycli/ci.yml?branch=main&label=CI&logo=github)](https://github.com/alexfdez1010/anycli/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/Rust-Single%20Binary-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Cold Start](https://img.shields.io/badge/Cold%20Start-~2--5ms-brightgreen)](docs/architecture.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Open%20Standard-8A2BE2)](docs/skills-standard.md)
 [![MCP](https://img.shields.io/badge/MCP-stdio%20%7C%20http%20%7C%20sse-orange)](docs/architecture.md)
+
+</div>
+
+---
+
+## 🎬 Launch Video
+
+<div align="center">
+
+[![Watch the anycli launch video](docs/assets/anycli-preview.gif)](https://alexfdez1010.github.io/anycli/#video)
+
+**[🌐 Interactive Website](https://alexfdez1010.github.io/anycli/)** · **[🎥 Full 1080p MP4 with Sound](https://alexfdez1010.github.io/anycli/assets/anycli-launch.mp4)**
 
 </div>
 

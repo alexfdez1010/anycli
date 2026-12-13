@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>anycli — One Rust hub for every AI agent</title>
+  <meta name="description" content="Native Rust MCP hub, OAuth 2.1 credential vault, and BM25F global Agent Skills CLI with ~2-5ms cold start.">
+  <meta name="theme-color" content="#090A0F">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%2311141D' stroke='%23E86F3A' stroke-width='2.5'/%3E%3Cpath d='M11 12l5 4-5 4M17 20h5' fill='none' stroke='%23FF8F5C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#video">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="anycli home">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#171B26" stroke="#E86F3A" stroke-width="2.2"/>
+          <path d="M10.5 12.2L15.5 16l-5 3.8M16.5 20h5" fill="none" stroke="#FF8F5C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-wordmark">anycli</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#video">Video</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#security">Security</a>
+        <a href="#install">Install</a>
+      </nav>
+
+      <a class="gh-link" href="https://github.com/alexfdez1010/anycli" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero section" id="video" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-copy">
+          <p class="eyebrow">Rust · Native Single Binary · MIT</p>
+          <h1 id="hero-title">One Rust hub for every AI agent</h1>
+          <p class="hero-sub">Discover MCP tools on demand, run OAuth 2.1 once, and search global Agent Skills in milliseconds</p>
+        </div>
+
+        <div class="install-bar-wrap">
+          <div class="install-bar">
+            <span class="prompt-glyph" aria-hidden="true">$</span>
+            <code class="install-cmd" id="heroInstallCmd">curl -fsSL https://raw.githubusercontent.com/alexfdez1010/anycli/main/install.sh | bash</code>
+            <button type="button" class="copy-btn" data-copy-target="heroInstallCmd" aria-label="Copy install command">Copy</button>
+          </div>
+          <div class="install-meta">
+            <label class="autolearn-toggle" for="autolearnToggle">
+              <input type="checkbox" id="autolearnToggle">
+              <span class="toggle-box" aria-hidden="true"></span>
+              <span>Include <code>--with-autolearn</code></span>
+            </label>
+            <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="video-stage">
+          <div class="video-frame">
+            <video id="launchVideo" controls preload="metadata" playsinline poster="./assets/anycli-poster.jpg">
+              <source src="./assets/anycli-launch.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="chapter-bar" role="group" aria-label="Video chapters">
+            <button type="button" class="chapter-btn is-active" data-time="0" aria-pressed="true"><span class="chapter-ts">0s</span><span>Friction</span></button>
+            <button type="button" class="chapter-btn" data-time="3.8" aria-pressed="false"><span class="chapter-ts">3.8s</span><span>Meet anycli</span></button>
+            <button type="button" class="chapter-btn" data-time="7.6" aria-pressed="false"><span class="chapter-ts">7.6s</span><span>Bash Pipeline</span></button>
+            <button type="button" class="chapter-btn" data-time="15.8" aria-pressed="false"><span class="chapter-ts">15.8s</span><span>Benchmarks</span></button>
+            <button type="button" class="chapter-btn" data-time="20.4" aria-pressed="false"><span class="chapter-ts">20.4s</span><span>Install</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section surface-alt" id="workflow" aria-labelledby="workflow-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="workflow-title">Deterministic CLI workflow</h2>
+          <p class="section-sub">Three-tier discovery, piped JSON calls, global skills sync, and centralized OAuth</p>
+        </div>
+
+        <div class="terminal-card">
+          <div class="terminal-bar">
+            <div class="tab-list" role="tablist" aria-label="Workflow examples">
+              <button type="button" class="tab-btn is-active" role="tab" id="tab-discovery" aria-selected="true" aria-controls="panel-terminal" data-panel="discovery">Progressive Discovery</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-pipeline" aria-selected="false" aria-controls="panel-terminal" data-panel="pipeline">Bash Pipeline</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-skills" aria-selected="false" aria-controls="panel-terminal" data-panel="skills">Global Skills</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-oauth" aria-selected="false" aria-controls="panel-terminal" data-panel="oauth">OAuth &amp; Vault</button>
+            </div>
+            <button type="button" class="copy-btn copy-btn-sm" id="copyTerminalBtn" aria-label="Copy terminal commands">Copy</button>
+          </div>
+
+          <div class="terminal-body" id="panel-terminal" role="tabpanel" aria-labelledby="tab-discovery">
+            <div class="term-pane">
+              <span class="pane-label">Commands</span>
+              <pre><code id="termCommands">anycli find "create linear issue" --compact
+anycli tools schema linear/create_issue --compact
+anycli call linear/create_issue --args '{"title":"Fix auth timeout","teamId":"ENG"}' --compact</code></pre>
+            </div>
+            <div class="term-pane term-pane-out">
+              <span class="pane-label">JSON envelope</span>
+              <pre><code id="termOutput">{
+  "ok": true,
+  "command": "find",
+  "data": {
+    "hits": [{ "ref": "linear/create_issue", "score": 4.82 }]
+  }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="exit-bar" aria-label="CLI exit codes">
+          <div class="exit-chip"><span class="exit-code exit-ok">0</span><span>OK</span></div>
+          <div class="exit-chip"><span class="exit-code exit-err">1</span><span>Error</span></div>
+          <div class="exit-chip"><span class="exit-code exit-warn">2</span><span>Usage</span></div>
+          <div class="exit-chip"><span class="exit-code exit-auth">3</span><span>Auth Required</span></div>
+          <div class="exit-chip"><span class="exit-code exit-muted">4</span><span>Not Found</span></div>
+          <div class="exit-chip"><span class="exit-code exit-err">5</span><span>Connection</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks" aria-labelledby="benchmarks-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="benchmarks-title">Measured Rust benchmarks</h2>
+          <p class="section-sub">Release numbers from <code class="cmd-inline">cargo run --release <span class="nowrap">--example</span> bench_search</code> on Apple Silicon arm64</p>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card">
+            <p class="stat-label">MCP Tools p95 latency</p>
+            <p class="stat-value">0.128 <span class="stat-sep">/</span> 0.242 <span class="stat-sep">/</span> 0.412 ms</p>
+            <p class="stat-foot">200 / 1k / 2k docs · 1.000 MRR · 1.000 R@1</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">Agent Skills p95 latency</p>
+            <p class="stat-value">0.053 <span class="stat-sep">/</span> 0.068 <span class="stat-sep">/</span> 0.105 ms</p>
+            <p class="stat-foot">200 / 500 / 1k docs · 1.000 MRR · 1.000 R@1</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">Single-binary cold start</p>
+            <p class="stat-value stat-value-accent">~2–5 ms</p>
+            <p class="stat-foot">Zero Node or Python runtime overhead</p>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table class="bench-table">
+            <thead>
+              <tr>
+                <th scope="col">Corpus</th>
+                <th scope="col" class="num">Docs</th>
+                <th scope="col" class="num">R@1</th>
+                <th scope="col" class="num">R@3</th>
+                <th scope="col" class="num">R@5</th>
+                <th scope="col" class="num">MRR</th>
+                <th scope="col" class="num">NDCG@5</th>
+                <th scope="col" class="num">Build</th>
+                <th scope="col" class="num">p50</th>
+                <th scope="col" class="num">p95</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>MCP Tools</td>
+                <td class="num">200</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">3.05 ms</td>
+                <td class="num">0.019 ms</td>
+                <td class="num highlight-cell">0.128 ms</td>
+              </tr>
+              <tr>
+                <td>MCP Tools</td>
+                <td class="num">1,000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">9.52 ms</td>
+                <td class="num">0.047 ms</td>
+                <td class="num highlight-cell">0.242 ms</td>
+              </tr>
+              <tr>
+                <td>MCP Tools</td>
+                <td class="num">2,000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">15.66 ms</td>
+                <td class="num">0.059 ms</td>
+                <td class="num highlight-cell">0.412 ms</td>
+              </tr>
+              <tr>
+                <td>Agent Skills</td>
+                <td class="num">200</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">3.25 ms</td>
+                <td class="num">0.015 ms</td>
+                <td class="num highlight-cell">0.053 ms</td>
+              </tr>
+              <tr>
+                <td>Agent Skills</td>
+                <td class="num">500</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">7.15 ms</td>
+                <td class="num">0.018 ms</td>
+                <td class="num highlight-cell">0.068 ms</td>
+              </tr>
+              <tr>
+                <td>Agent Skills</td>
+                <td class="num">1,000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">1.000</td>
+                <td class="num">13.62 ms</td>
+                <td class="num">0.026 ms</td>
+                <td class="num highlight-cell">0.105 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section surface-alt" id="security" aria-labelledby="security-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="security-title">Security and cross-agent sync</h2>
+          <p class="section-sub">Encrypted vault storage, locked token rotation, and one canonical skills store</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>AES-256-GCM Vault</h3>
+            <p>Generates a 256-bit <code>master.key</code> (<code>0600</code>) inside <code>~/.anycli</code> (<code>0700</code>) to encrypt <code>servers.enc</code> and <code>credentials.enc</code> with automatic secret redaction.</p>
+          </article>
+          <article class="feature-card">
+            <h3>OAuth 2.1 PKCE</h3>
+            <p>Supports RFC 9728, 8414, and 7591 loopback login with Dynamic Client Registration and <code>with_file_lock</code> concurrency-safe token rotation.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Global Skills Sync</h3>
+            <p>Syncs canonical skills across <code>~/.agents</code>, <code>~/.claude</code>, <code>~/.codex</code>, <code>~/.gemini</code>, and <code>~/.cursor</code>, plus optional <code>anycli-autolearn</code>.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Encrypted Backups</h3>
+            <p>Exports MCP servers, skills, and optional OAuth tokens into <code>scrypt</code> + <code>AES-256-GCM</code> <code>.anycli.enc</code> bundles with dry-run previews.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="install-title">Local build and clean uninstall</h2>
+          <p class="section-sub">Compile from source with Cargo or remove the binary without touching your vault</p>
+        </div>
+
+        <div class="install-grid">
+          <div class="cmd-card">
+            <div class="cmd-card-head">
+              <h3>Local checkout</h3>
+              <button type="button" class="copy-btn copy-btn-sm" data-copy-target="localInstallCmd" aria-label="Copy local install command">Copy</button>
+            </div>
+            <pre><code id="localInstallCmd">git clone https://github.com/alexfdez1010/anycli.git
+cd anycli
+./install.sh</code></pre>
+            <p class="cmd-note">Pass <code>--dev</code> to symlink <code>./target/release/anycli</code> or <code>--with-autolearn</code> to include self-improving skill distillation.</p>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-card-head">
+              <h3>Uninstall</h3>
+              <button type="button" class="copy-btn copy-btn-sm" data-copy-target="uninstallCmd" aria-label="Copy uninstall command">Copy</button>
+            </div>
+            <pre><code id="uninstallCmd">./uninstall.sh</code></pre>
+            <p class="cmd-note">Preserves your encrypted vault and <code>master.key</code> unless <code>--purge</code> is passed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-wordmark">anycli</span>
+        <span class="footer-meta">MIT License</span>
+      </div>
+      <nav class="footer-links" aria-label="Documentation">
+        <a href="https://github.com/alexfdez1010/anycli/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a>
+        <a href="https://github.com/alexfdez1010/anycli/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">Architecture</a>
+        <a href="https://github.com/alexfdez1010/anycli/blob/main/docs/security.md" target="_blank" rel="noopener noreferrer">Security</a>
+        <a href="https://github.com/alexfdez1010/anycli/blob/main/docs/skills-standard.md" target="_blank" rel="noopener noreferrer">Skills Standard</a>
+        <a href="https://github.com/alexfdez1010/anycli/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
