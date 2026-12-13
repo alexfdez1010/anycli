@@ -1,6 +1,4 @@
-node_modules/
-dist/
+/target
 .DS_Store
-coverage/
 *.anycli.enc
-*.tsbuildinfo
+*.tmp.*
